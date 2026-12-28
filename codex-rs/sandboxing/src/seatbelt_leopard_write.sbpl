@@ -1,0 +1,5 @@
+; Modified by Codex PPC contributors for PowerPC Leopard (codex.patch).
+; Require a child of the resolved workspace, never the directory itself.
+(allow file-write* (regex #"^WORKSPACE/."))
+; Keep metadata protected even if it did not exist at launch.
+(deny file-write* (regex #"/[.]" #"/[Aa][Uu][Tt][Hh][.][Jj][Ss][Oo][Nn]$"))

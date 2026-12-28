@@ -1,0 +1,10 @@
+; Modified by Codex PPC contributors for PowerPC Leopard (codex.patch).
+(version 1)
+(deny default)
+(allow file-read-metadata)
+(allow process-exec)
+(allow process-fork)
+(allow sysctl-read)
+(allow file-read* (regex #"^/(bin|sbin|usr|System|Library/Frameworks|opt/local|private/etc)(/|$)" #"^/dev/(null|zero|u?random|tty)$" #"^/$" #"^WORKSPACE(/|$)"))
+(allow file-write-data (regex #"^/dev/null$"))
+(deny file-read* (regex #"/[.](codex|ssh|gnupg)(/|$)" #"/auth[.]json$"))
