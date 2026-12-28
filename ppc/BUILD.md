@@ -14,7 +14,7 @@ Use a fresh extraction in a simple path without spaces. Use Python 3.12, Git, CM
 
 ## Build
 
-On a 10.5.8 PowerPC host with Xcode 3, GCC 15, LegacySupport, OpenSSL 3 and libiconv from PPCPorts, create `~/Lab/codex-ppc`. Copy `leopard/` there and copy `port/vendor2/tree-sitter-0.25.10/include` to `vendor2/tree-sitter-0.25.10/include` beneath it. Run `bash ~/Lab/codex-ppc/leopard/build.sh`.
+On a 10.5.x PowerPC host with Xcode 3, GCC 15, LegacySupport, OpenSSL 3 and libiconv from PPCPorts, create `~/Lab/codex-ppc`. Copy `leopard/` there and copy `port/vendor2/tree-sitter-0.25.10/include` to `vendor2/tree-sitter-0.25.10/include` beneath it. Run `bash ~/Lab/codex-ppc/leopard/build.sh`.
 
 On the build Mac, set G5_SSH to a working noninteractive SSH command with a verified host key and the destination as its last argument. Use a local SSH alias. Preview 6 selects the interactive profile from [bench](bench/README.md), including the Leopard certificate display adapter and both timing patches. The compiler sends objects to the link host and retrieves the linked product.
 

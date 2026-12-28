@@ -1,6 +1,7 @@
 """Exercise real archive and installer tooling with inert stand-ins on macOS."""
 from pathlib import Path
 import hashlib
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -26,7 +27,18 @@ class Packages(unittest.TestCase):
         remote = (self.out / "Portfile").read_text()
         self.assertIn("https://github.com/example/project/releases/download/" + release.TAG + "/", remote)
         self.assertIn("port:libgcc15 ", remote)
-        self.assertIn('${os.version} ne "9.8.0"', remote)
+        # Exercise the generated Tcl guard without requiring a ports installation.
+        guard = remote.split("pre-fetch {", 1)[1].split("\n}", 1)[0]
+        script = """proc check {prefix os.major os.arch} {
+%s
+}
+foreach args {{/opt/local 9 powerpc} {/opt/local 8 powerpc} {/opt/local 10 powerpc}
+              {/opt/local 9 i386} {/usr/local 9 powerpc}} {
+    puts [catch {check {*}$args}]
+}
+""" % guard
+        result = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, check=True)
+        self.assertEqual(result.stdout.splitlines(), ["0", "1", "1", "1", "1"], result.stderr)
         self.assertNotRegex(remote, r"(?m)^conflicts\s+codex$")
         with tarfile.open(dist) as tar:
             self.assertTrue(all(entry.mtime == release.PORT_MTIME for entry in tar))

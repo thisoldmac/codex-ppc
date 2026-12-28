@@ -1,5 +1,5 @@
 Codex PPC 0.180.0-ppc.6
-Unofficial PowerPC build for Mac OS X 10.5.8. See NOTICE for changes.
+Unofficial PowerPC build for Mac OS X 10.5.x. See NOTICE for changes.
 
 This installer bundles the following libraries with relocated install
 names and dependency paths. Universal binaries were reduced to PowerPC.

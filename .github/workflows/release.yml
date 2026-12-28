@@ -86,6 +86,6 @@ jobs:
           version="${BASH_REMATCH[1]}"
           gh release create "v$version" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
             --target "$GITHUB_SHA" --title "Codex PPC $version" \
-            --notes "Unofficial unsigned PowerPC preview for Mac OS X 10.5.8. Choose the standalone DMG or the PPCPorts archive. The patched-source archive includes the expanded Codex tree and modified crates. Library sources and build recipes are in the dependency-sources archive." \
+            --notes "Unofficial unsigned PowerPC preview for Mac OS X 10.5.x. Choose the standalone DMG or the PPCPorts archive. The patched-source archive includes the expanded Codex tree and modified crates. Library sources and build recipes are in the dependency-sources archive." \
             "${images[0]}" "codex-ppc-$version.tar.gz" "codex-ppc-$version-ppcports.tar" \
             "codex-ppc-$version-patched-source.tar.gz" "codex-ppc-$version-dependency-sources.tar" Portfile SHA256SUMS

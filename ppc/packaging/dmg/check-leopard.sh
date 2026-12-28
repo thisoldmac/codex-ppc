@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 ulimit -c 0
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
-test "$(sw_vers -productVersion)" = 10.5.8
+[[ "$(/usr/bin/uname -r)" == 9.* ]]
 source_dir=$(cd "$(dirname "$0")/../../standalone" && pwd)
 cd "$source_dir"
 dmg="$1"

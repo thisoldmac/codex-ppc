@@ -22,7 +22,8 @@ int main(void) {
     NSError *error = nil;
     NSData *input = [NSData dataWithContentsOfFile:@"/System/Library/CoreServices/SystemVersion.plist"];
     id obj = [NSPropertyListSerialization propertyListWithData:input options:0 format:NULL error:&error];
-    assert(!error && [[obj objectForKey:@"ProductVersion"] isEqualToString:@"10.5.8"]);
+    NSString *version = [obj objectForKey:@"ProductVersion"];
+    assert(!error && ([version isEqualToString:@"10.5"] || [version hasPrefix:@"10.5."]));
     assert(![NSPropertyListSerialization propertyListWithData:[NSData dataWithBytes:"{" length:1] options:0 format:NULL error:&error]);
     assert(error);
     [pool drain];

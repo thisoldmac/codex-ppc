@@ -6,7 +6,7 @@ umask 077
 ulimit -c 0
 unset CDPATH
 fail() { echo "codex: $*" >&2; exit 1; }
-[ "$(/usr/bin/sw_vers -productVersion)" = 10.5.8 ] || fail "requires Mac OS X 10.5.8"
+[[ "$(/usr/bin/sw_vers -productVersion)" =~ ^10[.]5([.][0-9]+)?$ ]] || fail "requires Mac OS X 10.5.x"
 root=$(cd -P "$(/usr/bin/dirname "$0")/../libexec/codex-ppc" && pwd)
 cli="$root/runtime/codex"
 [ -x "$cli" ] && [ -s "$root/roots.pem" ] || fail "incomplete installation"

@@ -3,7 +3,7 @@
 set -eu
 umask 022
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
-test "$(sw_vers -productVersion)" = 10.5.8
+[[ "$(/usr/bin/uname -r)" == 9.* ]]
 [[ "$1" =~ ^link-[a-z0-9_]+$ ]] || exit 1
 exe=$HOME/Lab/codex-ppc/$1/product
 test -x "$exe"

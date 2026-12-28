@@ -15,9 +15,9 @@ class LauncherTests(unittest.TestCase):
         self.prefix = Path(temp.name)
         self.launcher = self.prefix / 'bin/codex'
         self.launcher.parent.mkdir()
-        source = (HERE / 'codex').read_text()
-        self.assertIn('/usr/bin/sw_vers -productVersion', source)
-        self.launcher.write_text(source.replace('/usr/bin/sw_vers -productVersion', 'echo 10.5.8'))
+        self.source = (HERE / 'codex').read_text()
+        self.assertIn('/usr/bin/sw_vers -productVersion', self.source)
+        self.version('10.5.8')
         self.launcher.chmod(0o755)
         root = self.prefix / 'libexec/codex-ppc'
         runtime = root / 'runtime/codex'
@@ -28,6 +28,21 @@ class LauncherTests(unittest.TestCase):
 printf '%s\\0' "$PWD" "$SSL_CERT_FILE" "$OPENSSL_CONF" "$@"
 """)
         runtime.chmod(0o755)
+
+    def version(self, version):
+        self.launcher.write_text(self.source.replace('/usr/bin/sw_vers -productVersion', 'echo ' + version))
+
+    def test_leopard_versions(self):
+        for version in ('10.5', '10.5.0', '10.5.7', '10.5.8', '10.5.9', '10.5.10'):
+            with self.subTest(version=version):
+                self.version(version)
+                self.assertEqual(self.invoke('--version'), ['--version'])
+        for version in ('10.4.11', '10.6.0', '10.50', '10.5.bad', '10.5.9x', ''):
+            with self.subTest(version=version):
+                self.version(version)
+                result = subprocess.run([self.launcher, '--version'], capture_output=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(b'requires Mac OS X 10.5', result.stderr)
 
     def invoke(self, *args):
         out = subprocess.check_output([self.launcher, *args], cwd=self.prefix,

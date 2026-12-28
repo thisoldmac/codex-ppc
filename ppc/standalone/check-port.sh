@@ -2,7 +2,7 @@
 # Run as a regular user from a writable copy of the source kit on Leopard.
 set -eu
 umask 077
-test "$(/usr/bin/sw_vers -productVersion)" = 10.5.8
+[[ "$(/usr/bin/uname -r)" == 9.* ]]
 test "$(id -u)" != 0
 cd "$(dirname "$0")"
 cli=/opt/local/bin/codex

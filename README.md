@@ -1,6 +1,6 @@
 # Codex PPC
 
-Unofficial 32-bit PowerPC port of [OpenAI Codex CLI](https://github.com/openai/codex) 0.180.0 for Mac OS X 10.5.8 Leopard. The CLI runs on your Mac with cloud inference. No second Mac required.
+Unofficial 32-bit PowerPC port of [OpenAI Codex CLI](https://github.com/openai/codex) 0.180.0 for Mac OS X 10.5.x Leopard. The CLI runs on your Mac with cloud inference. No second Mac required.
 
 ## Install
 
@@ -33,7 +33,7 @@ Check access with `/status` or change it with `/permissions`.
 
 ## Limitations and known issues
 
-- **Compatibility** — Tested on a Power Mac G5 Quad running Sorbet Leopard. Stock 10.5.8 and G4 compatibility are unverified. Tiger is unsupported.
+- **Compatibility** — Tested on a Power Mac G5 Quad running Sorbet Leopard. The updated launcher also starts on a PowerBook G4 running Sorbet 10.5.9. Stock Leopard remains unverified. The original Preview 6 launcher requires exactly 10.5.8. Tiger is unsupported.
 - **Scrollback** — Earlier output can disappear from Terminal's scrollback. Use Codex's transcript view instead. If Terminal intercepts Page Up, launch with `codex -c 'tui.keymap.global.select_transcript="ctrl-x"'`. Press `Ctrl+X`, navigate with the arrows or `g` and `G`, then press `q` to return.
 - **Color and mouse input** — Leopard's Terminal has a limited palette and may ignore clicks. Use the keyboard to navigate.
 - **Sandbox** — Leopard supports one writable workspace. Sandboxed commands cannot access the network or write hidden files. Keep sensitive files outside the workspace.

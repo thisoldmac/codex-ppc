@@ -5,7 +5,7 @@ from pathlib import Path
 from compact import LinkInputs
 base=Path(__file__).resolve().parents[1]
 ssh=shlex.split(os.environ['G5_SSH'])
-guard='test "$(sw_vers -productVersion)" = 10.5.8 && cd "$HOME/Lab/codex-ppc" && '
+guard='test "$(/usr/bin/uname -r | /usr/bin/cut -d. -f1)" = 9 && cd "$HOME/Lab/codex-ppc" && '
 def remote(cmd, **kwargs):
     return subprocess.run(ssh+[guard+cmd],check=True,**kwargs)
 args=[]

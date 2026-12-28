@@ -12,7 +12,7 @@ license             Apache-2 MPL-2 MIT BSD APSL-2 ISC Zlib Unicode-3 CDLA-Permis
 maintainers         nomaintainer
 
 description         Unofficial PowerPC build of the OpenAI Codex CLI
-long_description    ${description} for Mac OS X 10.5.8. This binary preview uses \
+long_description    ${description} for Mac OS X 10.5.x. This binary preview uses \
                     cloud inference and Leopard's native sandbox.
 homepage            https://github.com/openai/codex
 master_sites        file://${portpath}/dist/
@@ -33,9 +33,9 @@ build               {}
 pre-fetch {
     # The compiled Leopard Seatbelt profile permits the default ports tree.
     set required_prefix [file join /opt local]
-    if {${prefix} ne ${required_prefix} || ${os.version} ne "9.8.0"
+    if {${prefix} ne ${required_prefix} || ${os.major} != 9
         || ${os.arch} ne "powerpc"} {
-        return -code error "Codex PPC requires PowerPC Mac OS X 10.5.8 with PPCPorts in ${required_prefix}."
+        return -code error "Codex PPC requires PowerPC Mac OS X 10.5.x with PPCPorts in ${required_prefix}."
     }
 }
 

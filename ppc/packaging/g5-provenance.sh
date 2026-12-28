@@ -2,7 +2,7 @@
 # Read-only evidence collection on the Leopard linker host. Keep the output private.
 set -eu
 export PATH=/opt/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-test "$(sw_vers -productVersion)" = 10.5.8
+[[ "$(/usr/bin/uname -r)" == 9.* ]]
 port version
 for name in legacy-support libgcc libgcc15 libiconv openssl3 zlib curl-ca-bundle; do
     port -q installed "$name"
