@@ -1,4 +1,4 @@
-# Codex PPC
+# Codex PPC Preview 6
 
 Unofficial PowerPC port of [OpenAI Codex CLI](https://github.com/openai/codex) 0.180.0 for Mac OS X 10.5.8. Runs locally with cloud inference. No PPCPorts or second Mac required.
 

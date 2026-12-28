@@ -14,7 +14,7 @@ Use a fresh extraction in a simple path without spaces. Use Python 3.12, Git, CM
 
 On a 10.5.8 PowerPC host with Xcode 3, GCC 15, LegacySupport, OpenSSL 3 and libiconv from PPCPorts, create `~/Lab/codex-ppc`. Copy `leopard/` there and copy `port/vendor2/tree-sitter-0.25.10/include` to `vendor2/tree-sitter-0.25.10/include` beneath it. Run `bash ~/Lab/codex-ppc/leopard/build.sh`.
 
-On the build Mac, set G5_SSH to a working noninteractive SSH command with a verified host key and the destination as its last argument. Use a local SSH alias. The compiler sends objects to the link host and retrieves the linked product.
+On the build Mac, set G5_SSH to a working noninteractive SSH command with a verified host key and the destination as its last argument. Use a local SSH alias. Preview 6 selects the interactive profile from [bench](bench/README.md), including the Leopard certificate display adapter and both timing patches. The compiler sends objects to the link host and retrieves the linked product.
 
 ```sh
 export G5_SSH='ssh -o BatchMode=yes leopard'
@@ -31,7 +31,7 @@ python3 packaging/package.py stage/codex packaging/ppcports/llm/codex-ppc/dist
 
 Check the load commands and refresh all three Portfile checksums for a new build. The CLI needs four loader-relative libraries. The Portfile links these and the CA bundle to PPCPorts files. The sandbox assumes the default prefix.
 
-Preview 5 predates compiler path remapping. The packager accepts `--preview-root` only for the exact stripped preview input, replacing build paths in string constants with equal-length neutral paths. Future builds use compiler remapping. The archive is unsigned.
+Preview 6 uses compiler path remapping. The measured candidate retained 14 tree-sitter and test-client paths. For that exact binary only, pass `--preview-root /path/to/cross-build` to package.py or runtime.py. The packager verifies both binary hashes and replaces only equal-length strings in constant sections. The archive is unsigned.
 
 ## Verify
 

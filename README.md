@@ -6,12 +6,12 @@ Unofficial 32-bit PowerPC port of [OpenAI Codex CLI](https://github.com/openai/c
 
 Choose one installer.
 
-**Standalone DMG** — Open `Codex-PPC-0.180.0-ppc.5.dmg` and run `Codex PPC.pkg`. The unsigned installer includes the runtime libraries and CA bundle. It installs `/usr/local/bin/codex`.
+**Standalone DMG** — Open `Codex-PPC-0.180.0-ppc.6.dmg` and run `Codex PPC.pkg`. The unsigned installer includes the runtime libraries and CA bundle. It installs `/usr/local/bin/codex`.
 
-**[PPCPorts](https://github.com/macos-powerpc/powerpc-ports)** — Requires PPCPorts in `/opt/local`. Extract `codex-ppc-0.180.0-ppc.5-ppcports.tar` in `/Users/Shared`, then run
+**[PPCPorts](https://github.com/macos-powerpc/powerpc-ports)** — Requires PPCPorts in `/opt/local`. Extract `codex-ppc-0.180.0-ppc.6-ppcports.tar` in `/Users/Shared`, then run
 
 ```sh
-cd /Users/Shared/codex-ppc-0.180.0-ppc.5-ppcports
+cd /Users/Shared/codex-ppc-0.180.0-ppc.6-ppcports
 sudo /opt/local/bin/port -D "$PWD/llm/codex-ppc" install
 ```
 
@@ -33,7 +33,7 @@ Check access with `/status` or change it with `/permissions`.
 
 ## Limitations and known issues
 
-- **Compatibility** — Developed on a Power Mac G5 Quad running 10.5.8. Both Preview 5 installers still need hardware testing. G4 compatibility is unverified. Tiger is unsupported.
+- **Compatibility** — Developed on a Power Mac G5 Quad running Sorbet Leopard. Stock 10.5.8 and G4 compatibility are unverified. Tiger is unsupported.
 - **Scrollback** — Earlier output can disappear from Terminal's scrollback. Use Codex's transcript view instead. If Terminal intercepts Page Up, launch with `codex -c 'tui.keymap.global.select_transcript="ctrl-x"'`. Press `Ctrl+X`, navigate with the arrows or `g` and `G`, then press `q` to return.
 - **Color and mouse input** — Leopard's Terminal has a limited palette and may ignore clicks. Use the keyboard to navigate.
 - **Sandbox** — Leopard supports one writable workspace. Sandboxed commands cannot access the network or write hidden files. Keep sensitive files outside the workspace.

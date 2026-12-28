@@ -34,7 +34,8 @@ def ppc_slice(path):
 
 def source_digest():
     inputs = ["patches/*.patch", "leopard/*.*", "bin/*.py", "bin/g5-link", "bin/ppc-clang",
-              "cargo.toml.in", "bootstrap.toml.in", "standalone/build.sh", "env.sh"]
+              "cargo.toml.in", "bootstrap.toml.in", "standalone/build.sh", "env.sh",
+              "bench/build.sh", "bench/summary.c", "bench/leopard.patch", "bench/interactive.patch"]
     digest = hashlib.sha256()
     for pattern in inputs:
         for path in sorted(ROOT.glob(pattern)):
@@ -82,11 +83,12 @@ def main():
     parser.add_argument("runtime", type=Path, help="thin PPC files with relocated load commands")
     parser.add_argument("roots", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--preview-root", type=Path)
     parser.add_argument("--port", type=Path, default=ROOT / "port")
     args = parser.parse_args()
     inventory = (ROOT / "standalone/licenses/Third-party.txt").read_bytes()
     entries = {name: (ppc_slice(args.runtime / name), 0o755) for name in LIBS}
-    entries["codex"] = binary(args.runtime / "codex", None), 0o755
+    entries["codex"] = binary(args.runtime / "codex", args.preview_root), 0o755
     entries["roots.pem"] = args.roots.read_bytes(), 0o644
     entries["mpl-sources.tar.gz"] = mpl_sources(args.port, inventory), 0o644
     with args.output.open("xb") as stream:

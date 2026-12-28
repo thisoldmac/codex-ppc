@@ -8,8 +8,8 @@ import struct
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "codex-ppc-0.180.0-ppc.5"
-PREVIEW = "2b9582919bf2d9bfe05ee4b26fcac0fbc5411ce15253ca1a8f2109e2938bb52e"
+NAME = "codex-ppc-0.180.0-ppc.6"
+PREVIEW = "1078dd0c259b1dfa4bc90bf8795ca60f7715856d0fdb85bd819acb80083552d2"
 
 
 def binary(path, prefix):
@@ -28,11 +28,11 @@ def binary(path, prefix):
                 if name.rstrip(b"\0") in (b"__const", b"__cstring"):
                     ranges.append((start, start + length))
         offset += size
-    # Only Preview 5 predates the compiler path remap. Keep every Rust slice
+    # Preview 6 retains tree-sitter and test-client paths. Keep every Rust slice
     # length and Mach-O offset intact. Refuse edits outside string constants.
     if prefix:
         old = str(prefix.resolve()).encode()
-        if hashlib.sha256(data).hexdigest() != PREVIEW or data.count(old) != 16594:
+        if hashlib.sha256(data).hexdigest() != PREVIEW or data.count(old) != 14:
             raise ValueError("unknown preview build")
         count = sum(data.count(old, start, end) for start, end in ranges)
         if count != data.count(old):
@@ -41,6 +41,8 @@ def binary(path, prefix):
         if len(new) != len(old):
             raise ValueError("invalid path length")
         data = data.replace(old, new)
+        if hashlib.sha256(data).hexdigest() != "62327079ac2448f108cf750247e5ccbf73d76461d4b151e1886647a283e8473a":
+            raise ValueError("unexpected normalized preview")
     if b"/Users/" in data or b"/var/folders/" in data:
         raise ValueError("unmapped host paths")
     return data

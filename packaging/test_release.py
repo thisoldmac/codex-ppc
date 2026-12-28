@@ -25,6 +25,7 @@ class Packages(unittest.TestCase):
         dist = self.out / (package.NAME + ".tar.gz")
         remote = (self.out / "Portfile").read_text()
         self.assertIn("https://github.com/example/project/releases/download/" + release.TAG + "/", remote)
+        self.assertIn("port:libgcc15 ", remote)
         self.assertIn(hashlib.sha256(dist.read_bytes()).hexdigest(), remote)
         self.assertIn(str(dist.stat().st_size), remote)
         with tarfile.open(self.out / (package.NAME + "-ppcports.tar")) as tar:
