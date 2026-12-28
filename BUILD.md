@@ -38,3 +38,22 @@ Preview 5 predates compiler path remapping. The packager accepts `--preview-root
 Run `python3 standalone/test_launcher.py` and `port -D "$PWD/packaging/ppcports/llm/codex-ppc" lint --nitpick`. On Leopard, install the port and run `bash standalone/check-port.sh` from a writable source extraction in your home directory. It uses a disposable home and a loopback provider to exercise the composer, read-only commands, compilation and patching.
 
 After dependency changes, source `env.sh` in Bash. From `port/codex-rust-v0.180.0/codex-rs` run `cargo tree --offline --locked -p codex-cli --target powerpc-apple-darwin -e normal --prefix none --format '{p}|{l}' > "$G5_BASE/standalone/tree"`. Run `python3 standalone/notice.py` from the kit root. Review supplemental notices and the MPL source inventory before redistribution.
+
+## GitHub Actions
+
+Pushes and pull requests run launcher tests, build and unpack fixture packages, check input rejection and apply the upstream patch on macOS. No pull request runs on the link host.
+
+For a dual release, use the product from the native link above. Run `packaging/dmg/runtime.sh` on Leopard with the link tag after creating `~/Lab/CodexDMG`. Transfer only the resulting codex executable and seven dylibs to a clean runtime directory on the build Mac. Obtain the matching curl-ca-bundle.crt from PPCPorts. Check the versions and texts in `packaging/dmg/licenses`.
+
+```sh
+python3 packaging/runtime.py /path/to/runtime /path/to/curl-ca-bundle.crt runtime.tar.gz
+PYTHONPATH=packaging python3 -c 'from runtime import source_digest; print(source_digest())'
+```
+
+Review the native build and record those two digests in `packaging/runtime.sha256` and `packaging/source.sha256` respectively. They check for drift. They cannot prove the inputs came from a particular compiler. Commit the reviewed pins before packaging. Use a clean checkout. Run `python3 packaging/release.py runtime.tar.gz assets` for a local build.
+
+Configure the GitHub environment `leopard-release` with required reviewers and default-branch access. After approval to upload, attach runtime.tar.gz to a separate staging draft in the same repository. Keep that draft private. Run **Leopard packages** manually on the default branch with the runtime asset's numeric ID. The workflow needs contents write access for GitHub's draft assets. The default run verifies and discards the output. Select **Also create a draft GitHub release** to retain the packages for review. No workflow publishes or submits a ports PR.
+
+The draft contains the unsigned DMG, binary distfile, local PPCPorts archive, source kit, release URL Portfile and SHA256SUMS. Use the local archive for prepublication tests. Its embedded Portfile reads the adjacent distfile. The separate Portfile targets the public release URL and becomes usable after publication.
+
+Before publishing, check the notices and redistribution terms, verify SHA256SUMS, run `bash packaging/dmg/check-leopard.sh /absolute/path/to/image.dmg` on Leopard from a writable source extraction, then run the installed port checks above. Verify interactive operation on hardware. The hosted tests cannot execute the PowerPC CLI.

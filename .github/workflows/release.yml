@@ -1,0 +1,76 @@
+name: Leopard packages
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+    inputs:
+      runtime_asset:
+        description: Numeric asset ID of the reviewed runtime.tar.gz on the staging draft
+        required: true
+        type: string
+      draft:
+        description: Also create a draft GitHub release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python3 standalone/test_launcher.py
+      - run: python3 packaging/test_release.py
+      - name: Check upstream patch against pinned sources
+        run: python3 prepare.py --check-upstream
+
+  package:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: macos-15
+    timeout-minutes: 20
+    environment: leopard-release
+    permissions:
+      contents: write # GitHub restricts draft assets to collaborators with push access.
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Fetch pinned native inputs
+        env:
+          ASSET_ID: ${{ inputs.runtime_asset }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$ASSET_ID" =~ ^[0-9]+$ ]] || exit 1
+          gh api -H 'Accept: application/octet-stream' \
+            "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET_ID" > "$RUNNER_TEMP/runtime.tar.gz"
+      - name: Build and verify both packages
+        run: |
+          python3 packaging/release.py "$RUNNER_TEMP/runtime.tar.gz" assets --repository "$GITHUB_REPOSITORY"
+      - name: Create a new draft without replacing any release
+        if: inputs.draft == true
+        working-directory: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shasum -a 256 -c SHA256SUMS
+          images=(Codex-PPC-*.dmg)
+          [[ ${#images[@]} == 1 && ${images[0]} =~ ^Codex-PPC-([0-9]+\.[0-9]+\.[0-9]+-ppc\.[0-9]+)\.dmg$ ]]
+          version="${BASH_REMATCH[1]}"
+          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
+            --target "$GITHUB_SHA" --title "Codex PPC $version" \
+            --notes "Unofficial unsigned PowerPC preview for Mac OS X 10.5.8. Choose the standalone DMG or the PPCPorts archive." \
+            "${images[0]}" "codex-ppc-$version.tar.gz" "codex-ppc-$version-ppcports.tar" \
+            "codex-ppc-$version-source.tar.gz" Portfile SHA256SUMS

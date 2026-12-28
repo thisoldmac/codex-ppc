@@ -78,14 +78,8 @@ def mpl_sources(port, inventory):
     return buf.getvalue()
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("cli", type=Path)
-    parser.add_argument("out", type=Path)
-    parser.add_argument("--port", type=Path, default=ROOT / "port")
-    parser.add_argument("--preview-root", type=Path)
-    args = parser.parse_args()
-    files = {"runtime/codex": (binary(args.cli, args.preview_root), 0o755),
+def payload(cli, mpl):
+    files = {"runtime/codex": (cli, 0o755),
              "bin/codex": ((ROOT / "standalone/codex").read_bytes(), 0o755)}
     for path in ["LICENSE", "NOTICE", "licenses/Supplement.txt", "licenses/rust/COPYRIGHT",
                  "licenses/rust/LICENSE-MIT", "licenses/rust/LICENSE-APACHE",
@@ -93,7 +87,19 @@ def main():
         files[path] = (ROOT / path).read_bytes(), 0o644
     inventory = (ROOT / "standalone/licenses/Third-party.txt").read_bytes()
     files["Third-party.txt"] = inventory, 0o644
-    files["mpl-sources.tar.gz"] = mpl_sources(args.port, inventory), 0o644
+    files["mpl-sources.tar.gz"] = mpl, 0o644
+    return files
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("cli", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--port", type=Path, default=ROOT / "port")
+    parser.add_argument("--preview-root", type=Path)
+    args = parser.parse_args()
+    inventory = (ROOT / "standalone/licenses/Third-party.txt").read_bytes()
+    files = payload(binary(args.cli, args.preview_root), mpl_sources(args.port, inventory))
     args.out.mkdir(parents=True, exist_ok=True)
     dest = args.out / (NAME + ".tar.gz")
     with dest.open("wb") as f:

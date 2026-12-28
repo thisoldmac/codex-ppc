@@ -22,8 +22,13 @@ def extract(path, url, digest, target):
 
 
 def patch(directory, file):
-    subprocess.run(["git", "apply", "--whitespace=nowarn", root / "patches" / file],
-                   cwd=directory, check=True)
+    # Inside a checkout, Git otherwise silently skips paths outside its cwd prefix.
+    env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(directory.parent))
+    args = ["git", "apply", "--whitespace=nowarn", root / "patches" / file]
+    subprocess.run(args, cwd=directory, env=env, check=True)
+    subprocess.run(args + ["--reverse", "--check"], cwd=directory, env=env, check=True)
+    if file == "codex.patch" and not (directory / "codex-rs/sandboxing/src/seatbelt_leopard.rs").is_file():
+        raise ValueError("Leopard source missing after patching")
 
 
 def configure(template, output):
@@ -50,6 +55,7 @@ def vendor_locked(destination):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--vendor", type=Path, help="existing versioned Cargo vendor directory")
+    parser.add_argument("--check-upstream", action="store_true", help="check the Codex patch only")
     args = parser.parse_args()
     if any(c.isspace() or c in '"\\' for c in str(root)):
         parser.error("use a simple build path without spaces")
@@ -57,6 +63,9 @@ def main():
     extract(root / "base.tgz",
             "https://codeload.github.com/openai/codex/tar.gz/refs/tags/rust-v0.180.0",
             "fe7c2c5b7f594c902a23098c88529020372ad0f48227b2a01c16a15c7a6d115d", port)
+    if args.check_upstream:
+        patch(codex, "codex.patch")
+        return
     vendor = port / "vendor2"
     if args.vendor:
         vendor.symlink_to(args.vendor.resolve(strict=True), target_is_directory=True)

@@ -27,3 +27,5 @@ Remove with `sudo port uninstall codex-ppc`. Login and history remain in `~/.cod
 ## Source
 
 [Build instructions](BUILD.md) cover the cross compiler, native link and offline tests. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [dependency notices](standalone/licenses/Third-party.txt).
+
+The [standalone DMG](packaging/dmg/README.md) includes the runtime libraries and CA bundle. It installs in `/usr/local` without PPCPorts.

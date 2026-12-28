@@ -1,0 +1,64 @@
+"""Exercise real archive and installer tooling with inert stand-ins on macOS."""
+from pathlib import Path
+import hashlib
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import package
+import release
+import runtime
+
+
+class Packages(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name)
+        self.out = self.work / "out"
+        self.out.mkdir()
+        self.files = package.payload(b"test program", b"test sources")
+
+    def test_ports(self):
+        release.ports(self.files, self.out, "example/project")
+        dist = self.out / (package.NAME + ".tar.gz")
+        remote = (self.out / "Portfile").read_text()
+        self.assertIn("https://github.com/example/project/releases/download/" + release.TAG + "/", remote)
+        self.assertIn(hashlib.sha256(dist.read_bytes()).hexdigest(), remote)
+        self.assertIn(str(dist.stat().st_size), remote)
+        with tarfile.open(self.out / (package.NAME + "-ppcports.tar")) as tar:
+            port = package.NAME + "-ppcports/llm/codex-ppc/"
+            self.assertIn(b"file://${portpath}/dist/", tar.extractfile(port + "Portfile").read())
+            self.assertEqual(dist.read_bytes(), tar.extractfile(port + "dist/" + dist.name).read())
+
+    def test_dmg_roundtrip(self):
+        native = self.work / "native"
+        native.mkdir()
+        for name in runtime.LIBS | {"roots.pem"}:
+            (native / name).write_bytes(b"fixture")
+        release.dmg(self.files, native, self.work, self.out)
+        self.assertTrue((self.out / ("Codex-PPC-" + release.VERSION + ".dmg")).exists())
+        info = (self.work / "expanded/PackageInfo").read_text()
+        self.assertIn('install-location="/usr/local"', info)
+        self.assertIn('version="' + release.VERSION.replace("-ppc.", ".") + '"', info)
+
+    def test_reject_changed_input_before_extraction(self):
+        data = self.work / "runtime.tar.gz"
+        data.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            runtime.unpack(data, self.work / "native")
+        self.assertFalse((self.work / "native").exists())
+
+    def test_reject_unexpected_file_even_when_pinned(self):
+        data = self.work / "runtime.tar.gz"
+        with data.open("wb") as stream:
+            package.archive(stream, {"unrelated": (b"test", 0o644)})
+        pin = self.work / "pin"
+        pin.write_text(runtime.sha256(data))
+        with patch.object(runtime, "PIN", pin), self.assertRaisesRegex(ValueError, "unexpected runtime"):
+            runtime.unpack(data, self.work / "native")
+
+
+if __name__ == "__main__":
+    unittest.main()
