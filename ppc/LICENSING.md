@@ -2,7 +2,7 @@
 
 Original port work is Apache-2.0. Upstream Codex retains its LICENSE and
 NOTICE. Changes to third-party crates retain their upstream licenses.
-See the 19 dependency patches and the Codex patch for the actual changes.
+The modified crates are in ppc/crates/ and the ported workspace is in codex-rs/.
 
 ## Both packages
 

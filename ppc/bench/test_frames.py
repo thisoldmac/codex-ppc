@@ -36,7 +36,11 @@ edition = "2024"
 tokio = { version = "=1.52.3", features = ["macros", "sync", "time", "rt", "test-util"] }
 tokio-util = { version = "=0.7.18", features = ["time"] }
 pretty_assertions = "=1.4.1"
+
+[patch.crates-io]
+tokio = { path = "tokio" }
 """)
+    (work / "tokio").symlink_to(ROOT / "crates/tokio-1.52.3", target_is_directory=True)
     if vendor is None:
         subprocess.run(["cargo", "test", "--lib"], cwd=work, check=True)
         return
