@@ -58,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         for event in events(len(self.server.started), title):
             if 'response.output_text.delta' in event:
-                time.sleep(.010)
+                time.sleep(self.server.interval_ms / 1000.0)
             self.wfile.write(('data: ' + event + '\n\n').encode('ascii'))
             self.wfile.flush()
         if not title:
@@ -66,6 +66,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Replay(HTTPServer):
+    interval_ms = 10
+
     def server_bind(self):
         # HTTPServer normally looks up the hostname, which can stall offline.
         TCPServer.server_bind(self)

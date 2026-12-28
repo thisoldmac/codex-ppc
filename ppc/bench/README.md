@@ -13,21 +13,29 @@ and whether the run followed a reboot. Repeat in alternating order. A
 fresh profile does not clear the OS disk cache.
 
 The driver launches the real TUI in a 110×32 pseudo-terminal with an empty
-home and a loopback Responses provider. It sends 80 Markdown list items
-at 10 ms intervals plus an end marker. Title requests are answered separately.
+home and a loopback Responses provider. Plugins are disabled in the temporary
+profile so a catalog download cannot compete with the replay. The server sends
+80 Markdown list items at 10 ms intervals plus an end marker. Title requests
+are answered separately.
 Every turn has to render the input and response, and the CLI must exit cleanly.
 The driver removes its temporary home on exit.
 
 Append `--typing` after the turn count to type four distinct characters
 130 ms apart during each replay. The default remains one key per turn.
-Compare complete runs with the same turn count and input pattern on the build Mac.
+On a G4, use `--typing --paced` to space deltas 80 ms apart and allow
+eight seconds for startup and two seconds between turns. The shorter
+stream can finish before all four keys arrive.
+
+Compare complete runs on the build Mac. Use matching turn counts, input
+patterns, pacing and plugin settings. Older logs used the default plugin
+settings and must be compared separately.
 
 ```sh
 python3 bench/compare.py dmg.txt ports.txt
 ```
 
 - `ready_ms` ends at the first shortcuts hint. Idle CPU is sampled for two
-  seconds after four seconds of settling.
+  seconds after four seconds of settling (eight with `--paced`).
 - `burst_ms` times the prompt sent together. `key_ms` records each character
   typed during the stream. The comparison reports the median and nearest-rank
   95th percentile across all keystrokes. Both timings measure PTY output,

@@ -20,7 +20,9 @@ def parse(text):
 
 def summarize(text):
     initial, turns = parse(text)
-    row = dict(turns=len(turns), ready_ms=int(initial['ready_ms']),
+    row = dict(turns=len(turns), interval_ms=int(initial.get('interval_ms', 10)),
+               plugins=initial.get('plugins', 'default'),
+               ready_ms=int(initial['ready_ms']),
                idle_cpu_ms=int(initial['idle_2s_cpu_ms']),
                idle_mib=int(initial['rss_kib']) / 1024,
                final_mib=int(turns[-1]['rss_kib']) / 1024,
@@ -37,13 +39,19 @@ def summarize(text):
     return row
 
 
+def comparable(rows):
+    fields = ('turns', 'keys_per_turn', 'interval_ms', 'plugins')
+    return len({tuple(row[field] for field in fields) for row in rows}) == 1
+
+
 if __name__ == '__main__':
     paths = [Path(name) for name in sys.argv[1:]]
     if not paths:
         sys.exit('usage: python3 bench/compare.py LOG [LOG ...]')
     rows = [summarize(path.read_text()) for path in paths]
-    if len({(row['turns'], row['keys_per_turn']) for row in rows}) != 1:
-        sys.exit('compare runs with the same number of turns and keys per turn')
+    if not comparable(rows):
+        sys.exit('compare runs with the same turns, keys per turn, replay pace and plugin setting')
     print('metric', *(path.stem for path in paths), sep='\t')
     for key in rows[0]:
-        print(key, *(round(row[key], 1) for row in rows), sep='\t')
+        values = [row[key] for row in rows]
+        print(key, *(round(v, 1) if isinstance(v, float) else v for v in values), sep='\t')

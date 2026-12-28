@@ -3,13 +3,20 @@ import http.client
 import json
 import os
 import unittest
+import tomllib
 
 from replay import Handler, Replay, events
-from run import Terminal
-from compare import parse, summarize
+from run import CONFIG, Terminal
+from compare import comparable, parse, summarize
 
 
 class ReplayTests(unittest.TestCase):
+    def test_replay_skips_catalog_download(self):
+        config = tomllib.loads(CONFIG % (12345, '/tmp/project'))
+        self.assertIs(config['features']['plugins'], False)
+        self.assertEqual(config['model_providers']['bench']['base_url'],
+                         'http://127.0.0.1:12345/v1')
+
     def test_partial_logs_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'complete'):
             parse('ready_ms=1\nturn=1')
@@ -26,6 +33,11 @@ class ReplayTests(unittest.TestCase):
 
         self.assertEqual(summarize(log(['34', '36']))['key_ms'], 35)
         row = summarize(log(['8,17,9,12', '18,13,10,11']))
+        self.assertEqual(row['interval_ms'], 10)
+        self.assertEqual(row['plugins'], 'default')
+        self.assertTrue(comparable([row, row.copy()]))
+        self.assertFalse(comparable([row, dict(row, interval_ms=80)]))
+        self.assertFalse(comparable([row, dict(row, plugins='off')]))
         self.assertEqual(row['keys_per_turn'], 4)
         self.assertEqual(row['key_ms'], 11.5)
         self.assertEqual(row['key_p95_ms'], 18)

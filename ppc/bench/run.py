@@ -1,7 +1,8 @@
-"""Run with /usr/bin/python run.py /absolute/path/to/codex [turns] [--typing]."""
+"""Run with /usr/bin/python run.py /absolute/path/to/codex [turns] [--typing] [--paced]."""
 import binascii
 import errno
 import fcntl
+from optparse import OptionParser
 import os
 import pty
 import re
@@ -20,6 +21,7 @@ CONFIG = '''model_provider="bench"
 model="gpt-6.3-astra"
 check_for_update_on_startup=false
 web_search="disabled"
+features.plugins=false
 [analytics]
 enabled=false
 [model_providers.bench]
@@ -97,13 +99,14 @@ class Terminal:
 
 def measure(pid, term, server, marker, turns, start, keys):
     ready = term.wait('shortcuts')
-    term.drain(4)
+    paced = server.interval_ms > Replay.interval_ms
+    term.drain(8 if paced else 4)
     rss, vsz, cpu = sample(pid)
     idle = term.size
     term.drain(2)
     last_cpu = sample(pid)[2]
-    report('ready_ms=%d rss_kib=%d vsz_kib=%d idle_2s_cpu_ms=%d idle_bytes=%d' %
-           (1000*(ready-start), rss, vsz, round(1000*(last_cpu-cpu)), term.size-idle))
+    report('ready_ms=%d rss_kib=%d vsz_kib=%d idle_2s_cpu_ms=%d idle_bytes=%d interval_ms=%d plugins=off' %
+           (1000*(ready-start), rss, vsz, round(1000*(last_cpu-cpu)), term.size-idle, server.interval_ms))
     for number in range(1, turns+1):
         typed = time.time()
         prompt = marker + ("x%03d" % number)
@@ -127,7 +130,7 @@ def measure(pid, term, server, marker, turns, start, keys):
             delays.append(int(1000 * (term.wait(key) - key_start)))
         term.send('\x7f' * len(keys))
         done = term.wait(END + str(number))
-        term.drain(.4)
+        term.drain(2 if paced else .4)
         if len(server.finished) != number or len(server.started) != number:
             raise RuntimeError('unexpected replay count %r %r' % (server.started, server.finished))
         if not server.started[-1] <= first_key <= key_start < server.finished[-1]:
@@ -164,7 +167,7 @@ def run(exe, turns, home, server, keys):
         server.start(marker)
         measure(pid, term, server, marker, turns, start, keys)
         term.send('/quit')
-        term.drain(.35)
+        term.drain(1)
         term.send('\r')
         deadline = time.time() + 10
         while time.time() < deadline:
@@ -189,16 +192,22 @@ def run(exe, turns, home, server, keys):
 
 if __name__ == '__main__':
     os.umask(63)
-    if len(sys.argv) not in (2, 3, 4) or (len(sys.argv) == 4 and sys.argv[3] != '--typing'):
-        sys.exit(__doc__)
-    keys = 'QXZJ' if len(sys.argv) == 4 else 'Q'
-    turns = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+    parser = OptionParser(usage='%prog /absolute/path/to/codex [turns] [options]')
+    parser.add_option('--typing', action='store_true', help='type four keys per turn')
+    parser.add_option('--paced', action='store_true', help='allow more time on slower Macs')
+    options, args = parser.parse_args()
+    if len(args) not in (1, 2):
+        parser.error('expected a launcher and optional turn count')
+    keys = 'QXZJ' if options.typing else 'Q'
+    turns = int(args[1]) if len(args) > 1 else 3
     if not 1 <= turns <= 100:
         raise ValueError('expected 1 to 100 turns')
     server = Replay(('127.0.0.1', 0), Handler)
+    if options.paced:
+        server.interval_ms = 80
     home = tempfile.mkdtemp(prefix='codex-bench-', dir='/tmp')
     try:
-        run(os.path.abspath(sys.argv[1]), turns, os.path.realpath(home), server, keys)
+        run(os.path.abspath(args[0]), turns, os.path.realpath(home), server, keys)
     finally:
         if hasattr(server, 'worker'):
             server.stop()

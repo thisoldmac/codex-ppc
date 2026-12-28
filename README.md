@@ -34,6 +34,7 @@ Check access with `/status` or change it with `/permissions`.
 ## Limitations and known issues
 
 - **Compatibility** — Tested on a Power Mac G5 Quad running Sorbet Leopard. The updated launcher also starts on a PowerBook G4 running Sorbet 10.5.9. Stock Leopard remains unverified. The original Preview 6 launcher requires exactly 10.5.8. Tiger is unsupported.
+- **G4 performance** — A fresh profile can spend most of a CPU core downloading the plugin catalog. Run `codex --disable plugins` if you don't need plugins for that session.
 - **Scrollback** — Earlier output can disappear from Terminal's scrollback. Use Codex's transcript view instead. If Terminal intercepts Page Up, launch with `codex -c 'tui.keymap.global.select_transcript="ctrl-x"'`. Press `Ctrl+X`, navigate with the arrows or `g` and `G`, then press `q` to return.
 - **Color and mouse input** — Leopard's Terminal has a limited palette and may ignore clicks. Use the keyboard to navigate.
 - **Sandbox** — Leopard supports one writable workspace. Sandboxed commands cannot access the network or write hidden files. Keep sensitive files outside the workspace.
