@@ -18,7 +18,9 @@ at 10 ms intervals plus an end marker. Title requests are answered separately.
 Every turn has to render the input and response, and the CLI must exit cleanly.
 The driver removes its temporary home on exit.
 
-On the build Mac compare complete runs with the same turn count.
+Append `--typing` after the turn count to type four distinct characters
+130 ms apart during each replay. The default remains one key per turn.
+Compare complete runs with the same turn count and input pattern on the build Mac.
 
 ```sh
 python3 bench/compare.py dmg.txt ports.txt
@@ -26,8 +28,10 @@ python3 bench/compare.py dmg.txt ports.txt
 
 - `ready_ms` ends at the first shortcuts hint. Idle CPU is sampled for two
   seconds after four seconds of settling.
-- `burst_ms` times the prompt sent together. `key_ms` times one character
-  typed during the stream. Both measure PTY output, excluding Terminal drawing.
+- `burst_ms` times the prompt sent together. `key_ms` records each character
+  typed during the stream. The comparison reports the median and nearest-rank
+  95th percentile across all keystrokes. Both timings measure PTY output,
+  excluding Terminal drawing.
 - `request_ms` and `render_ms` start at Return and end at the local request
   and final visible marker respectively. Render time includes replay pacing.
 - `cpu_ms` is process CPU between successive samples, including typing and
@@ -40,13 +44,22 @@ python3 bench/compare.py dmg.txt ports.txt
 ## Experimental builds
 
 From the [prepared cross-build tree](../BUILD.md), with G5_SSH configured,
-run `bash bench/build.sh size` or `bash bench/build.sh tuned`. Both use
-opt-level s, eight codegen units, no LTO, and a Leopard certificate display
-adapter. The tuned variant also reduces optimized Tokio thread stacks to
-32 MiB and caps draw requests at 30 FPS. Debug builds retain 64 MiB stacks.
+run `bash bench/build.sh VARIANT`. All variants use opt-level s, eight
+codegen units, no LTO and a Leopard certificate display adapter.
 
-Use the tag from `target/bench/logs/size` or `target/bench/logs/tuned`
-with `packaging/dmg/runtime.sh` on Leopard. Put
-the stripped runtime under a separate prefix alongside the same launcher and
-roots as the baseline. Keep these experiments separate from release inputs.
-A successful replay does not qualify stack depth for all workloads.
+- `size` keeps the upstream 120 FPS draw limit.
+- `tuned` also reduces release worker stacks to 32 MiB and limits draws
+  to 30 FPS. Debug builds retain 64 MiB stacks.
+- `interactive` adds a faster deadline for keys, paste and mouse actions.
+  These can advance the next draw to 8.3 ms after the previous draw.
+  The same draw satisfies pending stream requests and resets the 33 ms
+  background interval.
+
+Use the tag from `target/bench/logs/VARIANT` with `packaging/dmg/runtime.sh`
+on Leopard. Put the stripped runtime under a separate prefix alongside the
+same launcher and roots as the baseline. Keep experiments separate from
+release inputs. A successful replay does not qualify stack depth for all workloads.
+
+Run `python3 bench/test_frames.py` with host Cargo in the prepared tree
+to test both frame intervals with a paused clock. CI checks both patches
+against pinned upstream sources without downloading the vendor tree.

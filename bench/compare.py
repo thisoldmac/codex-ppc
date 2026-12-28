@@ -25,7 +25,14 @@ def summarize(text):
                idle_mib=int(initial['rss_kib']) / 1024,
                final_mib=int(turns[-1]['rss_kib']) / 1024,
                final_vsz_mib=int(turns[-1]['vsz_kib']) / 1024)
-    for key in ('key_ms', 'burst_ms', 'request_ms', 'render_ms', 'cpu_ms', 'bytes'):
+    samples = [turn['key_ms'].split(',') for turn in turns]
+    row['keys_per_turn'] = len(samples[0])
+    if any(len(group) != row['keys_per_turn'] for group in samples):
+        raise ValueError('inconsistent key count')
+    keys = sorted(int(sample) for group in samples for sample in group)
+    row['key_ms'] = statistics.median(keys)
+    row['key_p95_ms'] = keys[(95 * len(keys) - 1) // 100]
+    for key in ('burst_ms', 'request_ms', 'render_ms', 'cpu_ms', 'bytes'):
         row[key] = statistics.median(int(turn[key]) for turn in turns)
     return row
 
@@ -35,8 +42,8 @@ if __name__ == '__main__':
     if not paths:
         sys.exit('usage: python3 bench/compare.py LOG [LOG ...]')
     rows = [summarize(path.read_text()) for path in paths]
-    if len({row['turns'] for row in rows}) != 1:
-        sys.exit('compare runs with the same number of turns')
+    if len({(row['turns'], row['keys_per_turn']) for row in rows}) != 1:
+        sys.exit('compare runs with the same number of turns and keys per turn')
     print('metric', *(path.stem for path in paths), sep='\t')
     for key in rows[0]:
         print(key, *(round(row[key], 1) for row in rows), sep='\t')

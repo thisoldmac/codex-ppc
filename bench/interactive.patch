@@ -1,0 +1,152 @@
+--- a/codex-rs/tui/src/app.rs
++++ b/codex-rs/tui/src/app.rs
+@@ -1032,6 +1032,8 @@
+             || matches!(&event, TuiEvent::Paste(text) if !text.is_empty())
+             || matches!(&event, TuiEvent::Mouse(mouse) if mouse.kind != crossterm::event::MouseEventKind::Moved)
+         {
++            #[cfg(all(target_os = "macos", target_arch = "powerpc"))]
++            tui.frame_requester().schedule_input_frame();
+             self.chat_widget.acknowledge_program_status();
+         }
+         if self.overlay.is_none()
+--- a/codex-rs/tui/src/tui/frame_rate_limiter.rs
++++ b/codex-rs/tui/src/tui/frame_rate_limiter.rs
+@@ -25,11 +25,19 @@
+ impl FrameRateLimiter {
+     /// Returns `requested`, clamped forward if it would exceed the maximum frame rate.
+     pub(super) fn clamp_deadline(&self, requested: Instant) -> Instant {
++        self.clamp_with_interval(requested, MIN_FRAME_INTERVAL)
++    }
++
++    pub(super) fn clamp_input(&self, requested: Instant) -> Instant {
++        self.clamp_with_interval(requested, Duration::from_nanos(8_333_334))
++    }
++
++    fn clamp_with_interval(&self, requested: Instant, interval: Duration) -> Instant {
+         let Some(last_emitted_at) = self.last_emitted_at else {
+             return requested;
+         };
+         let min_allowed = last_emitted_at
+-            .checked_add(MIN_FRAME_INTERVAL)
++            .checked_add(interval)
+             .unwrap_or(last_emitted_at);
+         requested.max(min_allowed)
+     }
+--- a/codex-rs/tui/src/tui/frame_requester.rs
++++ b/codex-rs/tui/src/tui/frame_requester.rs
+@@ -12,9 +12,11 @@
+ //! [“Actors with Tokio”](https://ryhl.io/blog/actors-with-tokio/), with a
+ //! dedicated scheduler task and lightweight request handles.
+
++use std::sync::Arc;
+ use std::time::Duration;
+ use std::time::Instant;
+
++use tokio::sync::Notify;
+ use tokio::sync::broadcast;
+ use tokio::sync::mpsc;
+
+@@ -35,6 +37,7 @@
+ #[derive(Clone, Debug)]
+ pub struct FrameRequester {
+     frame_schedule_tx: mpsc::UnboundedSender<Instant>,
++    input: Arc<Notify>,
+ }
+
+ impl FrameRequester {
+@@ -44,10 +47,17 @@
+     pub fn new(draw_tx: broadcast::Sender<()>) -> Self {
+         let (tx, rx) = mpsc::unbounded_channel();
+         let scheduler = FrameScheduler::new(rx, draw_tx);
++        let input = Arc::clone(&scheduler.input);
+         tokio::spawn(scheduler.run());
+         Self {
++            input,
+             frame_schedule_tx: tx,
+         }
++    }
++
++    // At most one pending input wake, even when a paste arrives key by key.
++    pub(crate) fn schedule_input_frame(&self) {
++        self.input.notify_one();
+     }
+
+     /// Schedule a frame draw as soon as possible.
+@@ -67,6 +77,7 @@
+     pub(crate) fn test_dummy() -> Self {
+         let (tx, _rx) = mpsc::unbounded_channel();
+         FrameRequester {
++            input: Arc::default(),
+             frame_schedule_tx: tx,
+         }
+     }
+@@ -82,6 +93,7 @@
+     receiver: mpsc::UnboundedReceiver<Instant>,
+     draw_tx: broadcast::Sender<()>,
+     rate_limiter: FrameRateLimiter,
++    input: Arc<Notify>,
+ }
+
+ impl FrameScheduler {
+@@ -91,6 +103,7 @@
+             receiver,
+             draw_tx,
+             rate_limiter: FrameRateLimiter::default(),
++            input: Arc::default(),
+         }
+     }
+
+@@ -107,6 +120,12 @@
+             tokio::pin!(deadline);
+
+             tokio::select! {
++                _ = self.input.notified() => {
++                    // Advance the same pending draw. It consumes queued stream updates
++                    // and resets the ordinary frame budget just like any other draw.
++                    let at = self.rate_limiter.clamp_input(frame_now());
++                    next_deadline = Some(next_deadline.map_or(at, |cur| cur.min(at)));
++                }
+                 draw_at = self.receiver.recv() => {
+                     let Some(draw_at) = draw_at else {
+                         // All senders dropped; exit the scheduler.
+@@ -153,11 +172,40 @@
+             let (tx, rx) = mpsc::unbounded_channel();
+             (
+                 FrameRequester {
++                    input: Arc::default(),
+                     frame_schedule_tx: tx,
+                 },
+                 rx,
+             )
+         }
++    }
++
++    #[cfg(all(target_os = "macos", target_arch = "powerpc"))]
++    #[tokio::test(flavor = "current_thread", start_paused = true)]
++    async fn input_advances_pending_draw_once_then_restores_stream_limit() {
++        let (tx, mut draws) = broadcast::channel(8);
++        let requester = FrameRequester::new(tx);
++        requester.schedule_frame();
++        draws.recv().await.unwrap();
++
++        // Input should preempt a pending stream frame without bypassing
++        // the faster rate limit or leaving a second timer behind.
++        requester.schedule_frame();
++        tokio::task::yield_now().await;
++        let start = frame_now();
++        for _ in 0..100 {
++            requester.schedule_input_frame();
++        }
++        draws.recv().await.unwrap();
++        let elapsed = frame_now().duration_since(start);
++        assert!(elapsed >= Duration::from_millis(8));
++        assert!(elapsed < Duration::from_millis(16));
++
++        let input_draw = frame_now();
++        requester.schedule_frame();
++        draws.recv().await.unwrap();
++        assert!(frame_now().duration_since(input_draw) >= MIN_FRAME_INTERVAL);
++        assert!(draws.recv().timeout(Duration::from_millis(50)).await.is_err());
+     }
+
+     #[tokio::test(flavor = "current_thread", start_paused = true)]

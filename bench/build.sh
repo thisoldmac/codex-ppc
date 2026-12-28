@@ -5,8 +5,8 @@ cd "$(dirname "$0")/.."
 source ./env.sh
 : "${G5_SSH:?set G5_SSH for the Leopard linker}"
 case "${1:-}" in
-    size|tuned) variant=$1 ;;
-    *) echo 'usage: bash bench/build.sh size|tuned' >&2; exit 2 ;;
+    size|tuned|interactive) variant=$1 ;;
+    *) echo 'usage: bash bench/build.sh size|tuned|interactive' >&2; exit 2 ;;
 esac
 export CARGO_TARGET_DIR="$G5_BASE/target/bench"
 # g5-link derives stage/ and logs/last-cli from its own location.
@@ -17,8 +17,11 @@ export CARGO_TARGET_POWERPC_APPLE_DARWIN_LINKER="$CARGO_TARGET_DIR/bin/g5-link"
 scratch=$(mktemp -d "$G5_BASE/port/bench.XXXXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 cp -R port/codex-rust-v0.180.0/. "$scratch/"
-if [ "$variant" = tuned ]; then
+if [ "$variant" != size ]; then
     GIT_CEILING_DIRECTORIES="$G5_BASE/port" git -C "$scratch" apply "$G5_BASE/bench/leopard.patch"
+fi
+if [ "$variant" = interactive ]; then
+    GIT_CEILING_DIRECTORIES="$G5_BASE/port" git -C "$scratch" apply "$G5_BASE/bench/interactive.patch"
 fi
 "$G5_BASE/bin/ppc-clang" -Os -c bench/summary.c -o "$scratch/summary.o"
 export CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_PANIC=abort

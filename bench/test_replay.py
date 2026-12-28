@@ -6,7 +6,7 @@ import unittest
 
 from replay import Handler, Replay, events
 from run import Terminal
-from compare import parse
+from compare import parse, summarize
 
 
 class ReplayTests(unittest.TestCase):
@@ -15,6 +15,22 @@ class ReplayTests(unittest.TestCase):
             parse('ready_ms=1\nturn=1')
         with self.assertRaisesRegex(ValueError, 'duplicate'):
             parse('ready_ms=1\nturn=1\nturn=1\ntotal_cpu_ms=1')
+
+    def test_key_latency_across_turns(self):
+        def log(keys):
+            lines = ['ready_ms=1 rss_kib=1 idle_2s_cpu_ms=0']
+            for i, samples in enumerate(keys, 1):
+                lines.append(f'turn={i} key_ms={samples} burst_ms=1 request_ms=1 '
+                             'render_ms=2 cpu_ms=3 bytes=4 rss_kib=5 vsz_kib=6')
+            return '\n'.join(lines + ['total_cpu_ms=7'])
+
+        self.assertEqual(summarize(log(['34', '36']))['key_ms'], 35)
+        row = summarize(log(['8,17,9,12', '18,13,10,11']))
+        self.assertEqual(row['keys_per_turn'], 4)
+        self.assertEqual(row['key_ms'], 11.5)
+        self.assertEqual(row['key_p95_ms'], 18)
+        with self.assertRaisesRegex(ValueError, 'inconsistent'):
+            summarize(log(['17', '12,13']))
 
     def test_body_matches_stream(self):
         packets = [json.loads(line) for line in events(2)]

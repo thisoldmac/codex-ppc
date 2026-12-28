@@ -38,6 +38,7 @@ jobs:
       - name: Check upstream patch against pinned sources
         run: |
           python3 prepare.py --check-upstream
+          python3 bench/test_frames.py --check-patches
           python3 packaging/compliance.py --upstream
 
   package:

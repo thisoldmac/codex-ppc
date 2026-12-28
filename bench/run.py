@@ -1,4 +1,4 @@
-"""Run with /usr/bin/python run.py /absolute/path/to/codex [turns]."""
+"""Run with /usr/bin/python run.py /absolute/path/to/codex [turns] [--typing]."""
 import binascii
 import errno
 import fcntl
@@ -95,7 +95,7 @@ class Terminal:
                 raise RuntimeError('unexpected EOF')
 
 
-def measure(pid, term, server, marker, turns, start):
+def measure(pid, term, server, marker, turns, start, keys):
     ready = term.wait('shortcuts')
     term.drain(4)
     rss, vsz, cpu = sample(pid)
@@ -114,26 +114,32 @@ def measure(pid, term, server, marker, turns, start):
         initial = term.size
         sent = time.time()
         term.send('\r')
-        # A single key avoids the paste detector used for the prompt burst.
+        # Measure single characters outside the paste detector. The fixture
+        # never emits these uppercase letters, even as Markdown is reflowed.
         term.wait('Entry')
-        key_start = time.time()
-        term.send('Q')
-        key_end = term.wait('Q')
-        term.send('\x7f')
+        delays = []
+        first_key = time.time()
+        for i, key in enumerate(keys):
+            if i:
+                term.drain(max(0, first_key + i * .13 - time.time()))
+            key_start = time.time()
+            term.send(key)
+            delays.append(int(1000 * (term.wait(key) - key_start)))
+        term.send('\x7f' * len(keys))
         done = term.wait(END + str(number))
         term.drain(.4)
         if len(server.finished) != number or len(server.started) != number:
             raise RuntimeError('unexpected replay count %r %r' % (server.started, server.finished))
-        if not server.started[-1] <= key_start < server.finished[-1]:
+        if not server.started[-1] <= first_key <= key_start < server.finished[-1]:
             raise RuntimeError('missed stream input window')
         rss, vsz, cpu = sample(pid)
-        report('turn=%d burst_ms=%d key_ms=%d request_ms=%d render_ms=%d cpu_ms=%d bytes=%d rss_kib=%d vsz_kib=%d' %
-               (number, 1000*(echo-typed), 1000*(key_end-key_start), 1000*(server.started[-1]-sent),
+        report('turn=%d burst_ms=%d key_ms=%s request_ms=%d render_ms=%d cpu_ms=%d bytes=%d rss_kib=%d vsz_kib=%d' %
+               (number, 1000*(echo-typed), ','.join(map(str, delays)), 1000*(server.started[-1]-sent),
                 1000*(done-sent), round(1000*(cpu-last_cpu)), term.size-initial, rss, vsz))
         last_cpu = cpu
 
 
-def run(exe, turns, home, server):
+def run(exe, turns, home, server, keys):
     work = home + '/project'
     os.mkdir(work)
     config = open(home + '/config.toml', 'w')
@@ -156,7 +162,7 @@ def run(exe, turns, home, server):
     reaped = False
     try:
         server.start(marker)
-        measure(pid, term, server, marker, turns, start)
+        measure(pid, term, server, marker, turns, start, keys)
         term.send('/quit')
         term.drain(.35)
         term.send('\r')
@@ -183,13 +189,16 @@ def run(exe, turns, home, server):
 
 if __name__ == '__main__':
     os.umask(63)
+    if len(sys.argv) not in (2, 3, 4) or (len(sys.argv) == 4 and sys.argv[3] != '--typing'):
+        sys.exit(__doc__)
+    keys = 'QXZJ' if len(sys.argv) == 4 else 'Q'
     turns = int(sys.argv[2]) if len(sys.argv) > 2 else 3
     if not 1 <= turns <= 100:
         raise ValueError('expected 1 to 100 turns')
     server = Replay(('127.0.0.1', 0), Handler)
     home = tempfile.mkdtemp(prefix='codex-bench-', dir='/tmp')
     try:
-        run(os.path.abspath(sys.argv[1]), turns, os.path.realpath(home), server)
+        run(os.path.abspath(sys.argv[1]), turns, os.path.realpath(home), server, keys)
     finally:
         if hasattr(server, 'worker'):
             server.stop()
