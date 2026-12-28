@@ -19,7 +19,9 @@ This installs `/opt/local/bin/codex`. Use `which codex` to check which copy your
 
 ## First run
 
-Run `codex login --device-auth` and finish signing in through a browser. Start Codex in a dedicated project directory with a simple ASCII path.
+Run `codex login --device-auth` and finish signing in through a browser. Sign-in requires modern SSL/TLS support. We recommend PowerFox on Leopard.
+
+Start Codex in a dedicated project directory with a simple ASCII path.
 
 ```sh
 mkdir -p ~/Lab/my-project
@@ -30,15 +32,6 @@ codex
 Check access with `/status` or change it with `/permissions`.
 
 `Ctrl+T` expands collapsed output. `Esc` returns to the latest output.
-
-## Limitations and known issues
-
-- **Compatibility** — Tested on a Power Mac G5 Quad running Sorbet Leopard. The updated launcher also starts on a PowerBook G4 running Sorbet 10.5.9. Stock Leopard remains unverified. The original Preview 6 launcher requires exactly 10.5.8. Tiger is unsupported.
-- **G4 performance** — A fresh profile can spend most of a CPU core downloading the plugin catalog. Run `codex --disable plugins` if you don't need plugins for that session.
-- **Scrollback** — Earlier output can disappear from Terminal's scrollback. Use Codex's transcript view instead. If Terminal intercepts Page Up, launch with `codex -c 'tui.keymap.global.select_transcript="ctrl-x"'`. Press `Ctrl+X`, navigate with the arrows or `g` and `G`, then press `q` to return.
-- **Color and mouse input** — Leopard's Terminal has a limited palette and may ignore clicks. Use the keyboard to navigate.
-- **Sandbox** — Leopard supports one writable workspace. Sandboxed commands cannot access the network or write hidden files. Keep sensitive files outside the workspace.
-- **Features** — JavaScript Code Mode is unavailable. Web search defaults to off.
 
 ## Remove
 
