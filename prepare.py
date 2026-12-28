@@ -27,6 +27,13 @@ def patch(directory, file):
     args = ["git", "apply", "--whitespace=nowarn", root / "patches" / file]
     subprocess.run(args, cwd=directory, env=env, check=True)
     subprocess.run(args + ["--reverse", "--check"], cwd=directory, env=env, check=True)
+    # Apply after git's reverse check so diff context and old license headers stay intact.
+    for line in (root / "patches" / file).read_text().splitlines():
+        if line.startswith("+++ b/"):
+            path = directory / line[6:]
+            marker = {".rs": "//", ".toml": "#", ".lock": "#", ".sbpl": ";"}[path.suffix]
+            notice = f"{marker} Modified by Codex PPC contributors for PowerPC Leopard ({file})."
+            path.write_bytes(notice.encode() + b"\n" + path.read_bytes())
     if file == "codex.patch" and not (directory / "codex-rs/sandboxing/src/seatbelt_leopard.rs").is_file():
         raise ValueError("Leopard source missing after patching")
 

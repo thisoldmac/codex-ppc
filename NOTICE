@@ -13,3 +13,18 @@ Dependency patches retain their respective upstream licenses. Leopard ABI
 work draws on cmstuberg/rust-darwin-ppc. See licenses/ and Third-party.txt.
 The binary archive includes the MPL-2.0 crate sources in mpl-sources.tar.gz,
 including the modified nucleo crate.
+
+Original contributions by the Codex PPC contributors are licensed under
+Apache-2.0. Changes to third-party components retain their upstream terms.
+The patch kit marks modified files during preparation. See the individual
+patches for their exact changes. The Rust and LLVM PowerPC toolchains
+are maintained separately by cmstuberg and their upstream contributors.
+
+Third-party.txt contains Cargo declarations and grouped license texts.
+The licenses directory contains the inventory, supplementary attributions,
+Rust standard library notices and two-face syntax and theme credits.
+The standalone installer places all of these under its licenses directory.
+
+MacPorts LegacySupport includes Apple Public Source License 2.0 code.
+Source for this component accompanies the release in the dependency
+sources archive. See licenses/APSL-2.0.txt and licenses/LegacySupport.txt.

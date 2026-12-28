@@ -82,10 +82,14 @@ def payload(cli, mpl):
     files = {"runtime/codex": (cli, 0o755),
              "bin/codex": ((ROOT / "standalone/codex").read_bytes(), 0o755)}
     for path in ["LICENSE", "NOTICE", "licenses/Supplement.txt", "licenses/rust/COPYRIGHT",
+                 "licenses/APSL-2.0.txt", "licenses/LegacySupport.txt", "licenses/Two-face.txt",
+                 "licenses/rust/COPYRIGHT-library.html", "licenses/dependencies.json",
+                 "licenses/choices.json",
                  "licenses/rust/LICENSE-MIT", "licenses/rust/LICENSE-APACHE",
                  "licenses/rust-port/LICENSE-MIT", "licenses/rust-port/LICENSE-APACHE"]:
         files[path] = (ROOT / path).read_bytes(), 0o644
     inventory = (ROOT / "standalone/licenses/Third-party.txt").read_bytes()
+    files["licenses/LICENSING.md"] = (ROOT / "LICENSING.md").read_bytes(), 0o644
     files["Third-party.txt"] = inventory, 0o644
     files["mpl-sources.tar.gz"] = mpl, 0o644
     return files

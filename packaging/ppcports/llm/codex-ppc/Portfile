@@ -8,7 +8,7 @@ revision            5
 categories          llm devel
 platforms           {darwin == 9.*}
 supported_archs     ppc
-license             Apache-2 MPL-2 MIT BSD
+license             Apache-2 MPL-2 MIT BSD APSL-2 ISC Zlib Unicode-3 CDLA-Permissive-2 public-domain
 maintainers         nomaintainer
 conflicts           codex
 
@@ -18,9 +18,9 @@ long_description    ${description} for Mac OS X 10.5.8. This binary preview uses
 homepage            https://github.com/openai/codex
 master_sites        file://${portpath}/dist/
 distname            ${name}-${version}-ppc.${revision}
-checksums           rmd160  a2fa0b22460209842485ec041a3306a11448f576 \
-                    sha256  71b14923f35f0a186d0b68b7765fbda6ff10bd71680b217f05561cc8163507cf \
-                    size    88972669
+checksums           rmd160  5d6133c22e538c67475f1a739bc7d1ce44298b92 \
+                    sha256  1a1eaad74cb0d120663a1926bbd2ba6bcd0f288f381cefd66e697e144f469c04 \
+                    size    89093529
 
 depends_lib         port:libgcc \
                     port:libiconv \

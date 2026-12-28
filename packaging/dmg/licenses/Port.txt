@@ -1,19 +1,19 @@
 Codex PPC 0.180.0-ppc.5
-Unofficial PowerPC build with changes for Mac OS X 10.5.8.
-The changes include tool dispatch, process launch, sandbox policy,
-terminal support, platform APIs and packaging. The underlying Codex
-project is distributed under the Apache License 2.0. See NOTICE.
+Unofficial PowerPC build for Mac OS X 10.5.8. See NOTICE for changes.
 
-The linked libraries have been relocated for this package. They are
-private builds from PowerPC Ports and are installed alongside the CLI.
-The original project names are listed below.
+This installer bundles the following libraries with relocated install
+names and dependency paths. Universal binaries were reduced to PowerPC.
+The libraries remain separate and can be replaced by compatible versions.
 
-ssl.dylib and crypto.dylib    OpenSSL 3.6.5
-z.dylib                       zlib 1.4
+ssl.dylib, crypto.dylib    OpenSSL 3.6.5 (Apache-2.0)
+z.dylib                    zlib 1.4 (Zlib)
 gcc.dylib, gccs.dylib,
-gcceh.dylib                   GCC runtime libraries 15.2.0
-iconv.dylib                   GNU libiconv 1.19
-roots.pem                     Mozilla trust store extracted by curl (curl-ca-bundle 8.23.0_2)
+gcceh.dylib                GCC 15.2.0 (GPLv3 with GCC Runtime Library Exception)
+iconv.dylib                GNU libiconv 1.19 (LGPL-2.1-or-later)
+roots.pem                  Mozilla certdata converted by curl 8.23.0 (MPL-2.0)
 
-The included license texts and dependency inventory are for this
-local preview. Public redistribution review is pending.
+The corresponding license texts are in this directory. Modification for
+personal use and reverse engineering to debug library modifications are
+permitted. See the dependency sources archive alongside the installer
+for library sources, build recipes, relocation scripts and CA inputs.
+See LICENSING.md there for evidence still required for this preview.

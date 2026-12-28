@@ -51,3 +51,5 @@ Both leave your login and history in `~/.codex`.
 The [source kit](BUILD.md) contains patches against upstream Codex and its dependencies. The G5 performs the final link. [GitHub Actions](.github/workflows/release.yml) tests packaging on pushes and pull requests. A manual run builds both installers from the same checksum-pinned executable and can create a draft release.
 
 [Apache 2.0](LICENSE) · [Notices](NOTICE) · [Dependency licenses](standalone/licenses/Third-party.txt)
+
+[Redistribution notes](LICENSING.md) cover bundled libraries, third-party credits and the matching source archives.

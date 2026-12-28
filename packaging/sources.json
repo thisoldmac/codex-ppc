@@ -1,0 +1,90 @@
+{
+  "curl-8.23.0.tar.xz": {
+    "sha256": "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5",
+    "url": "https://distfiles.macports.org/curl/curl-8.23.0.tar.xz"
+  },
+  "gcc-15.2.0.tar.xz": {
+    "sha256": "438fd996826b0c82485a29da03a72d71d6e3541a83ec702df4271f6fe025d24e",
+    "url": "https://distfiles.macports.org/gcc15/gcc-15.2.0.tar.xz"
+  },
+  "legacy-1.5.2.tar.gz": {
+    "sha256": "16da882281d26d8ddfb434acfde0828fc3e4119aab332445f65688ae879e9962",
+    "url": "https://codeload.github.com/macports/macports-legacy-support/tar.gz/refs/tags/v1.5.2"
+  },
+  "libiconv-1.19.tar.gz": {
+    "sha256": "88dd96a8c0464eca144fc791ae60cd31cd8ee78321e67397e25fc095c4a19aa6",
+    "url": "https://distfiles.macports.org/libiconv/libiconv-1.19.tar.gz"
+  },
+  "mozilla-central-fee2fc492a7d62689a724c01c2b810cd49f43212.zip": {
+    "sha256": "c59677cf2cd03854bf491a5f41ecb02cedec179338ad702ad19d5cef3d08cb6b",
+    "url": "https://distfiles.macports.org/curl/mozilla-central-fee2fc492a7d62689a724c01c2b810cd49f43212.zip"
+  },
+  "recipes/macports-ports/LICENSE": {
+    "sha256": "aebf1cb3d294a5bbf29076ac01eaab76f893706060924acac2e6989f88892400",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/966dd0e329bcdc781d13f8cc60cb83dd3c8ea493/LICENSE"
+  },
+  "recipes/macports-ports/devel/legacy-support/Portfile": {
+    "sha256": "c037040130cbe1aaf27b540703b0aa1e6779ef734664ec0b6d6129390c57e57b",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/613b484127c4fea0b5e8e01657c706b946a7e4e9/devel/legacy-support/Portfile"
+  },
+  "recipes/macports-ports/lang/gcc15/Portfile": {
+    "sha256": "5a7c73a5c15f1e26810e0adee0514236b05949efe67b12d6bf70fd3c37c4c280",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/966dd0e329bcdc781d13f8cc60cb83dd3c8ea493/lang/gcc15/Portfile"
+  },
+  "recipes/macports-ports/lang/gcc15/files/darwin8-define-PTHREAD_RWLOCK_INITIALIZER.patch": {
+    "sha256": "57ffac38f4d5eb4d92634d9e7c339f961e3eb908d13a944d622bfc6915a4f435",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/966dd0e329bcdc781d13f8cc60cb83dd3c8ea493/lang/gcc15/files/darwin8-define-PTHREAD_RWLOCK_INITIALIZER.patch"
+  },
+  "recipes/macports-ports/lang/gcc15/files/darwin8-ttyname_r.patch": {
+    "sha256": "b81cbbe43e07a8575c1f626e76db18f4ca9e11772077b71fc5caacbfb8e24dbf",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/966dd0e329bcdc781d13f8cc60cb83dd3c8ea493/lang/gcc15/files/darwin8-ttyname_r.patch"
+  },
+  "recipes/macports-ports/lang/gcc15/files/mp-gcc15": {
+    "sha256": "a48a696d2d0983c0a5c944483a7759f3333a517bf54800c73f9dfa616a1ea29d",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/966dd0e329bcdc781d13f8cc60cb83dd3c8ea493/lang/gcc15/files/mp-gcc15"
+  },
+  "recipes/macports-ports/lang/gcc15/files/patch-darwin-gcc-15.2.0.diff": {
+    "sha256": "e9b1c8c895cc9f1d4c22b4c4c375c70b76ac656d91b2b04bb7eae8c53504bf90",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/966dd0e329bcdc781d13f8cc60cb83dd3c8ea493/lang/gcc15/files/patch-darwin-gcc-15.2.0.diff"
+  },
+  "recipes/macports-ports/lang/gcc15/files/patch-gcc10-disable-macports-cctools-as-changes.diff": {
+    "sha256": "847ec940d4f16ab5ab22b895e6fbfc922c3fd285e9ace2da1eeb6d7e4e67926b",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/966dd0e329bcdc781d13f8cc60cb83dd3c8ea493/lang/gcc15/files/patch-gcc10-disable-macports-cctools-as-changes.diff"
+  },
+  "recipes/macports-ports/net/curl/Portfile": {
+    "sha256": "7b5a54f67d5026f04166e96361261e336c99bf799cfd1aebcb6e2f72e294f734",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/86da488408630bed6a08a7e250ef7b85515f6709/net/curl/Portfile"
+  },
+  "recipes/macports-ports/textproc/libiconv/Portfile": {
+    "sha256": "ba405ae1694d1d28c4789152b4af14be29d557bfab09e36d8ecce0316bc811f8",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/318965a47371f30f9937a71db403af42a74545c7/textproc/libiconv/Portfile"
+  },
+  "recipes/macports-ports/textproc/libiconv/files/patch-Makefile.devel": {
+    "sha256": "297a20a8304dedcc78868b94b95747feece6c54dcc1abd604aae76ea2b691190",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/318965a47371f30f9937a71db403af42a74545c7/textproc/libiconv/files/patch-Makefile.devel"
+  },
+  "recipes/macports-ports/textproc/libiconv/files/patch-src-Makefile.in-darwin.diff": {
+    "sha256": "f81478c2bc923bb7ec309d790feade2359c1680b534f7dbbdf5d2a64fee0740a",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/318965a47371f30f9937a71db403af42a74545c7/textproc/libiconv/files/patch-src-Makefile.in-darwin.diff"
+  },
+  "recipes/macports-ports/textproc/libiconv/files/patch-utf8mac.diff": {
+    "sha256": "6aaa130c8ba72a758b1cf8b37566d4e9e0836576a3dacf86270b60e92a737e2a",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/318965a47371f30f9937a71db403af42a74545c7/textproc/libiconv/files/patch-utf8mac.diff"
+  },
+  "recipes/powerpc-ports/LICENSE": {
+    "sha256": "5082c2d2f61214f549f55f1e2667917715aae22c30bc6e07b0430e6edd7e7ae5",
+    "url": "https://raw.githubusercontent.com/macos-powerpc/powerpc-ports/373d6978e547f8bf1f79e4a2b067155716e2c8dd/LICENSE"
+  },
+  "recipes/powerpc-ports/textproc/libiconv/Portfile": {
+    "sha256": "cebb8c039481d701cddaa1bb220a48559168afd61bd5bdddce6a6c98b1fb1441",
+    "url": "https://raw.githubusercontent.com/macos-powerpc/powerpc-ports/373d6978e547f8bf1f79e4a2b067155716e2c8dd/textproc/libiconv/Portfile"
+  },
+  "recipes/powerpc-ports/textproc/libiconv/files/patch-src-Makefile.in-darwin.diff": {
+    "sha256": "3b9d0a04a3457a2f7a3608f0f161b185c00cff264867681bd368c1de99a7996b",
+    "url": "https://raw.githubusercontent.com/macos-powerpc/powerpc-ports/373d6978e547f8bf1f79e4a2b067155716e2c8dd/textproc/libiconv/files/patch-src-Makefile.in-darwin.diff"
+  },
+  "recipes/powerpc-ports/textproc/libiconv/files/patch-utf8mac.diff": {
+    "sha256": "6aaa130c8ba72a758b1cf8b37566d4e9e0836576a3dacf86270b60e92a737e2a",
+    "url": "https://raw.githubusercontent.com/macos-powerpc/powerpc-ports/373d6978e547f8bf1f79e4a2b067155716e2c8dd/textproc/libiconv/files/patch-utf8mac.diff"
+  }
+}

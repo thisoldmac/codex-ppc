@@ -1,4 +1,5 @@
 #!/bin/bash
+# LegacySupport includes APSL 2.0 code. See the release dependency sources archive.
 # Unofficial PowerPC build. Keep its libraries and certificate paths private.
 set -eu
 umask 077

@@ -57,3 +57,36 @@ Configure the GitHub environment `leopard-release` with required reviewers and d
 The draft contains the unsigned DMG, binary distfile, local PPCPorts archive, source kit, release URL Portfile and SHA256SUMS. Use the local archive for prepublication tests. Its embedded Portfile reads the adjacent distfile. The separate Portfile targets the public release URL and becomes usable after publication.
 
 Before publishing, check the notices and redistribution terms, verify SHA256SUMS, run `bash packaging/dmg/check-leopard.sh /absolute/path/to/image.dmg` on Leopard from a writable source extraction, then run the installed port checks above. Verify interactive operation on hardware. The hosted tests cannot execute the PowerPC CLI.
+
+## License checks
+
+Run `python3 packaging/compliance.py` and `python3 packaging/test_compliance.py`.
+The hosted check also applies the pinned upstream patch and runs
+`python3 packaging/compliance.py --upstream` against Cargo.lock.
+
+When dependencies change, regenerate the Cargo tree and Third-party.txt as
+above. Review each new expression in `licenses/choices.json`, retaining
+conjunctive obligations. Run `python3 packaging/inventory.py` on the prepared
+tree, then check every added crate, bundled asset and nested native library.
+The top-level notice collector cannot discover all of these. Refresh the
+supplements, source URLs, digest pins and Portfile when inputs change.
+The Rust 1.100.1 COPYRIGHT-library.html came from the aarch64-apple-darwin
+rustc archive with SHA-256 48a4996564c1abca4cc127fb6c4a074fa3f30a5a4e28541352410507dd994201.
+
+The release command fetches the files pinned in packaging/sources.json.
+Use `--source-cache /path/to/cache` to reuse verified inputs. The extra
+dependency-sources.tar is mandatory alongside the other assets. See
+[LICENSING.md](LICENSING.md) before distributing the preview.
+
+On the Leopard link host, run `bash packaging/g5-provenance.sh` and keep
+the output private. Compare the installed ports, library hashes, recipes,
+variants and patches with the original build. An upgraded machine may
+require rebuilding from known inputs. Review source availability and the
+license of each linked component. Record sanitized, public findings in
+`licenses/evidence/<key>.txt` for legacy_support, libgcc, libiconv and
+redistribution. Each matching evidence entry in packaging/review.json must
+pin the runtime archive SHA-256, sources.json SHA-256 and report SHA-256
+under runtime, sources and report_sha256. Use the actual reviewed hashes.
+Run `python3 packaging/compliance.py --draft` before requesting a draft.
+The check verifies file integrity. Reviewers decide whether the evidence is
+sufficient. Keep the release environment restricted to trusted reviewers.

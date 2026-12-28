@@ -8,6 +8,8 @@ import subprocess
 import tarfile
 import tempfile
 
+import compliance
+import source_bundle
 from package import NAME, ROOT, archive, payload
 from runtime import LIBS, sha256, unpack
 
@@ -116,14 +118,19 @@ def main():
     parser.add_argument("runtime", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--repository")
+    parser.add_argument("--source-cache", type=Path)
     args = parser.parse_args()
+    review, mpl = compliance.source_checks()
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         native = work / "native"
         unpack(args.runtime, native)
+        compliance.check_native(native, review, mpl)
         files = payload((native / "codex").read_bytes(), (native / "mpl-sources.tar.gz").read_bytes())
         out = work / "assets"
         out.mkdir()
+        compliance.check_payload(files, review)
+        source_bundle.build(args.source_cache or work / "cache", native / "roots.pem", out)
         ports(files, out, args.repository)
         dmg(files, native, work, out)
         run("git", "-C", ROOT, "archive", "--format=tar.gz", "--prefix=" + NAME + "-source/",

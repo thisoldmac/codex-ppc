@@ -28,10 +28,16 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+      - name: Check dependency licenses and notice coverage
+        run: |
+          python3 packaging/compliance.py
+          python3 packaging/test_compliance.py
       - run: python3 standalone/test_launcher.py
       - run: python3 packaging/test_release.py
       - name: Check upstream patch against pinned sources
-        run: python3 prepare.py --check-upstream
+        run: |
+          python3 prepare.py --check-upstream
+          python3 packaging/compliance.py --upstream
 
   package:
     needs: test
@@ -59,6 +65,9 @@ jobs:
       - name: Build and verify both packages
         run: |
           python3 packaging/release.py "$RUNNER_TEMP/runtime.tar.gz" assets --repository "$GITHUB_REPOSITORY"
+      - name: Require native source evidence and redistribution review
+        if: inputs.draft == true
+        run: python3 packaging/compliance.py --draft
       - name: Create a new draft without replacing any release
         if: inputs.draft == true
         working-directory: assets
@@ -71,6 +80,6 @@ jobs:
           version="${BASH_REMATCH[1]}"
           gh release create "v$version" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
             --target "$GITHUB_SHA" --title "Codex PPC $version" \
-            --notes "Unofficial unsigned PowerPC preview for Mac OS X 10.5.8. Choose the standalone DMG or the PPCPorts archive." \
+            --notes "Unofficial unsigned PowerPC preview for Mac OS X 10.5.8. Choose the standalone DMG or the PPCPorts archive. Library sources and build recipes are in the dependency-sources archive." \
             "${images[0]}" "codex-ppc-$version.tar.gz" "codex-ppc-$version-ppcports.tar" \
-            "codex-ppc-$version-source.tar.gz" Portfile SHA256SUMS
+            "codex-ppc-$version-source.tar.gz" "codex-ppc-$version-dependency-sources.tar" Portfile SHA256SUMS
