@@ -45,7 +45,8 @@ opt-level s, eight codegen units, no LTO, and a Leopard certificate display
 adapter. The tuned variant also reduces optimized Tokio thread stacks to
 32 MiB and caps draw requests at 30 FPS. Debug builds retain 64 MiB stacks.
 
-Use the resulting link tag with `packaging/dmg/runtime.sh` on Leopard. Put
+Use the tag from `target/bench/logs/size` or `target/bench/logs/tuned`
+with `packaging/dmg/runtime.sh` on Leopard. Put
 the stripped runtime under a separate prefix alongside the same launcher and
 roots as the baseline. Keep these experiments separate from release inputs.
 A successful replay does not qualify stack depth for all workloads.

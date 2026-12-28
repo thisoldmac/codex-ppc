@@ -9,7 +9,10 @@ case "${1:-}" in
     *) echo 'usage: bash bench/build.sh size|tuned' >&2; exit 2 ;;
 esac
 export CARGO_TARGET_DIR="$G5_BASE/target/bench"
-mkdir -p "$CARGO_TARGET_DIR"
+# g5-link derives stage/ and logs/last-cli from its own location.
+mkdir -p "$CARGO_TARGET_DIR/bin" "$CARGO_TARGET_DIR/logs"
+cp bin/g5-link bin/compact.py bin/tree_imports.py "$CARGO_TARGET_DIR/bin/"
+export CARGO_TARGET_POWERPC_APPLE_DARWIN_LINKER="$CARGO_TARGET_DIR/bin/g5-link"
 # Preserve paths relative to port/patches. Never edit the prepared release.
 scratch=$(mktemp -d "$G5_BASE/port/bench.XXXXXXXX")
 trap 'rm -rf "$scratch"' EXIT
@@ -28,3 +31,5 @@ export CARGO_TARGET_POWERPC_APPLE_DARWIN_RUSTFLAGS="$CARGO_TARGET_POWERPC_APPLE_
         -p codex-cli --bin codex -- -C link-arg="$scratch/summary.o"
 )
 cp "$CARGO_TARGET_DIR/powerpc-apple-darwin/release/codex" "$CARGO_TARGET_DIR/codex-$variant"
+cp "$CARGO_TARGET_DIR/logs/last-cli" "$CARGO_TARGET_DIR/logs/$variant"
+cat "$CARGO_TARGET_DIR/logs/$variant"
