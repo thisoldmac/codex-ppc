@@ -33,6 +33,7 @@ jobs:
           python3 packaging/compliance.py
           python3 packaging/test_compliance.py
       - run: python3 standalone/test_launcher.py
+      - run: python3 bench/test_replay.py
       - run: python3 packaging/test_release.py
       - name: Check upstream patch against pinned sources
         run: |

@@ -1,0 +1,37 @@
+--- a/codex-rs/arg0/src/lib.rs
++++ b/codex-rs/arg0/src/lib.rs
+@@ -308,7 +308,9 @@
+     // Large, unoptimized async futures exceed 16 MiB on 32-bit Darwin.
+     // Bound the blocking pool so stack reservations fit the address space.
+     #[cfg(all(target_os = "macos", target_arch = "powerpc"))]
+-    builder.thread_stack_size(64 * 1024 * 1024).max_blocking_threads(16);
++    builder
++        .thread_stack_size(if cfg!(debug_assertions) { 64 } else { 32 } * 1024 * 1024)
++        .max_blocking_threads(16);
+     #[cfg(not(all(target_os = "macos", target_arch = "powerpc")))]
+     builder.thread_stack_size(THREAD_STACK_SIZE_BYTES);
+     Ok(builder.build()?)
+--- a/codex-rs/tui/src/tui/frame_rate_limiter.rs
++++ b/codex-rs/tui/src/tui/frame_rate_limiter.rs
+@@ -1,7 +1,7 @@
+ //! Limits how frequently frame draw notifications may be emitted.
+ //!
+ //! Widgets sometimes call `FrameRequester::schedule_frame()` more frequently than a user can
+-//! perceive. This limiter clamps draw notifications to a maximum of 120 FPS to avoid wasted work.
++//! perceive. This limiter clamps draw notifications to a platform-specific maximum to avoid wasted work.
+ //!
+ //! This is intentionally a small, pure helper so it can be unit-tested in isolation and used by
+ //! the async frame scheduler without adding complexity to the app/event loop.
+@@ -9,7 +9,11 @@
+ use std::time::Duration;
+ use std::time::Instant;
+
+-/// A 120 FPS minimum frame interval (≈8.33ms).
++// Coalesce bursts of draw requests on Leopard without changing stream delivery.
++#[cfg(all(target_os = "macos", target_arch = "powerpc"))]
++pub(super) const MIN_FRAME_INTERVAL: Duration = Duration::from_nanos(33_333_334);
++
++#[cfg(not(all(target_os = "macos", target_arch = "powerpc")))]
+ pub(super) const MIN_FRAME_INTERVAL: Duration = Duration::from_nanos(8_333_334);
+
+ /// Remembers the most recent emitted draw, allowing deadlines to be clamped forward.
