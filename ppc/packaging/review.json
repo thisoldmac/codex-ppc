@@ -9,7 +9,7 @@
     "licenses/Supplement.txt": "49eab1af96eb18ce8b3f3b47e2b8e0199d0879f7baaf3c1bbc166b62adf09ea6",
     "licenses/Two-face.txt": "66512fea2f515b498c2972b2cdf361b1405735ec934a85e48fbe39d917074a7f",
     "licenses/choices.json": "f30fd453c6801091aa3cb7a5209850d6cadf67136148443149525d5711117257",
-    "licenses/dependencies.json": "e39e5ca48b735cded762be37a7a4169a3496161ad6983417a6eb221046c8f5fe",
+    "licenses/dependencies.json": "365c82f6f0ed5dc06bd2f93795e41eca9e749a75f080e1e594797df0c7c2fd3d",
     "licenses/rust-port/LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
     "licenses/rust-port/LICENSE-MIT": "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1",
     "licenses/rust/COPYRIGHT": "172020dbfd5b53a226dfde77616190a48dcff519b0bc0e6deb91a8450782c4af",
@@ -24,7 +24,7 @@
     "packaging/dmg/licenses/libiconv.txt": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
     "packaging/dmg/licenses/zlib.txt": "5ba0fa00469b780503932c2967d34b857a15ba2354f4f86d6c747bc6646acb65",
     "packaging/runtime.sha256": "3230b1b0852342ed6d9a7f09bc520c90ebbf02462eff078c1d9fcb9296a9033a",
-    "packaging/source.sha256": "bc3000b77698376cccff6fdeb259c4554993a52ce5256c34ce59e11ee4b17250",
+    "packaging/source.sha256": "aabb86d5df9335b295f42bdbea9d9c6b13d7d43e36595de5d8e193274f82553f",
     "packaging/sources.json": "fdbcf8de027741943d76fd2b24df7c02182ba9c998906eef66f76024dbb7d063",
     "standalone/licenses/Third-party.txt": "26483481bbcdb3de773d1df62212c69aee4b627ef498c1852181b12e0f0ba47f"
   },

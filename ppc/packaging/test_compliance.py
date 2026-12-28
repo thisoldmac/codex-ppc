@@ -38,7 +38,7 @@ class Compliance(unittest.TestCase):
             self.check()
 
     def test_wrong_crate(self):
-        row = next(r for r in self.rows if r["source"] == "crates.io" and "patch" not in r)
+        row = next(r for r in self.rows if r["source"] == "crates.io" and "path" not in r)
         with self.assertRaisesRegex(ValueError, "checksum drift"):
             c.check_lock([row], {(row["name"], row["version"]): {"checksum": "wrong"}})
 

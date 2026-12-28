@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import re
-import tarfile
+import subprocess
 import tomllib
 
 from package import ROOT
@@ -29,8 +29,8 @@ def read_lock(data):
 
 
 def generate(tree, base, lock):
-    with tarfile.open(base) as tar:
-        upstream = read_lock(tar.extractfile("codex-rust-v0.180.0/codex-rs/Cargo.lock").read())
+    upstream = read_lock(subprocess.check_output(
+        ["git", "show", f"{base}:codex-rs/Cargo.lock"], cwd=ROOT.parent))
     current = read_lock(lock.read_bytes())
     choices = json.loads(POLICY.read_text())
     rows = []
@@ -43,7 +43,7 @@ def generate(tree, base, lock):
                 row["source"] = "openai/codex@rust-v0.180.0"
             else:
                 stem = "libc" if name == "libc" else name + "-" + version
-                row["patch"] = f"patches/{stem}.patch"
+                row["path"] = f"crates/{stem}"
                 if key == ("libc", "0.2.191"):
                     row["sha256"] = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
                     row["source"] = "crates.io"
@@ -63,8 +63,8 @@ def generate(tree, base, lock):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--tree", type=Path, default=ROOT / "standalone/tree")
-    parser.add_argument("--base", type=Path, default=ROOT / "base.tgz")
-    parser.add_argument("--lock", type=Path, default=ROOT / "port/codex-rust-v0.180.0/codex-rs/Cargo.lock")
+    parser.add_argument("--base", default="origin/upstream")
+    parser.add_argument("--lock", type=Path, default=ROOT.parent / "codex-rs/Cargo.lock")
     args = parser.parse_args()
     data = generate(args.tree, args.base, args.lock)
     INVENTORY.write_text(json.dumps(data, indent=2) + "\n")

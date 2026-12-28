@@ -50,22 +50,21 @@ def check_lock(rows, lock):
         key = row["name"], row["version"]
         require(key in lock, f"dependency absent from lockfile: {key}")
         meta = lock[key]
-        if row["source"] == "crates.io" and "patch" not in row:
+        if row["source"] == "crates.io" and "path" not in row:
             require(row["sha256"] == meta.get("checksum"), f"crate checksum drift: {key}")
-        elif row["source"].startswith("git+") and "patch" not in row:
+        elif row["source"].startswith("git+") and "path" not in row:
             require(row["source"] == meta.get("source"), f"git revision drift: {key}")
         else:
             require("source" not in meta, f"unexpected remote source: {key}")
 
 
-def source_checks(upstream=False):
+def source_checks():
     review = json.loads(REVIEW.read_text())
     rows = json.loads((ROOT / "licenses/dependencies.json").read_text())
     mpl = inventory(NOTICES.read_text(), rows, json.loads((ROOT / "licenses/choices.json").read_text()),
                     (ROOT / "licenses/Supplement.txt").read_text())
-    if upstream:
-        lockfile = ROOT / "port/codex-rust-v0.180.0/codex-rs/Cargo.lock"
-        check_lock(rows, read_lock(lockfile.read_bytes()))
+    lockfile = ROOT.parent / "codex-rs/Cargo.lock"
+    check_lock(rows, read_lock(lockfile.read_bytes()))
     require(set(review["native"]) == MEMBERS, "native digest coverage changed")
     expected = {"LICENSE", "NOTICE", "LICENSING.md", "standalone/licenses/Third-party.txt",
                 "packaging/runtime.sha256", "packaging/source.sha256", "packaging/sources.json"}
@@ -77,9 +76,9 @@ def source_checks(upstream=False):
     require(review["version"] == NAME, "review the new version")
     require(source_digest() == (ROOT / "packaging/source.sha256").read_text().strip(),
             "native build inputs changed")
-    patches = {row["patch"] for row in rows if "patch" in row} | {"patches/codex.patch"}
-    require(patches == {str(p.relative_to(ROOT)) for p in ROOT.glob("patches/*.patch")},
-            "patch inventory changed")
+    crates = {row["path"] for row in rows if "path" in row}
+    require(crates == {str(p.parent.relative_to(ROOT)) for p in ROOT.glob("crates/*/Cargo.toml")},
+            "patched crate inventory changed")
     for path, digest in review["files"].items():
         require(sha256(ROOT / path) == digest, f"review required for {path}")
     return review, mpl
@@ -125,9 +124,8 @@ def draft_checks(review):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--draft", action="store_true")
-    parser.add_argument("--upstream", action="store_true")
     args = parser.parse_args()
-    reviewed, crates = source_checks(args.upstream)
+    reviewed, crates = source_checks()
     print(f"Checked dependency decisions, {len(crates)} MPL crates and {len(reviewed['files'])} pinned files")
     if args.draft:
         draft_checks(reviewed)

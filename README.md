@@ -48,10 +48,10 @@ Both leave your login and history in `~/.codex`.
 
 ## Build and release
 
-Download `*-patched-source.tar.gz` to browse the complete patched Codex tree and modified crates under `port/`. Use the smaller [source kit](BUILD.md) to rebuild.
+The [Rust workspace](codex-rs/) includes the Leopard changes. [ppc/](ppc/) contains the [build instructions](ppc/BUILD.md), modified crates, native adapters and packaging. The `upstream` branch tracks pristine Codex releases.
 
 The G5 performs the final link. [GitHub Actions](.github/workflows/release.yml) tests packaging on pushes and pull requests. A manual run builds both installers from the same checksum-pinned executable and can create a draft release.
 
-[Apache 2.0](LICENSE) · [Notices](NOTICE) · [Dependency licenses](standalone/licenses/Third-party.txt)
+[Apache 2.0](LICENSE) · [Notices](NOTICE) · [Dependency licenses](ppc/standalone/licenses/Third-party.txt)
 
-[Redistribution notes](LICENSING.md) cover bundled libraries, third-party credits and the matching source archives.
+[Redistribution notes](ppc/LICENSING.md) cover bundled libraries, third-party credits and the matching source archives.

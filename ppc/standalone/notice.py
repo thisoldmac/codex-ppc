@@ -11,7 +11,7 @@ for line in (here/'tree').read_text().splitlines():
     key=name+' '+version
     if key in listed:continue
     listed[key]=license
-    for d in ((here.parent/'port'/kind/(name+'-'+version)) for kind in ['patches','vendor2']):
+    for d in ((here.parent/kind/('libc' if name=='libc' else name+'-'+version)) for kind in ['crates','port/vendor2']):
         if not d.is_dir():continue
         for f in d.iterdir():
             if not f.name.upper().startswith(('LICENSE','COPYING','NOTICE','UNLICENSE')) or not f.is_file() or f.is_symlink():continue

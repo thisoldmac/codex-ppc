@@ -1,5 +1,4 @@
 """Run the isolated TUI scheduler tests on the build Mac, using vendored crates."""
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,14 +10,11 @@ PPC = 'all(target_os = "macos", target_arch = "powerpc")'
 
 
 def prepare(source, work):
-    # Include every patched file so a stale input dispatch hunk fails here too.
+    # Exercise the scheduler compiled by the interactive release.
     for path in (Path("codex-rs/arg0/src/lib.rs"), TUI / "app.rs",
                  TUI / "tui/frame_requester.rs", TUI / "tui/frame_rate_limiter.rs"):
         (work / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / path, work / path)
-    for patch in ("leopard.patch", "interactive.patch"):
-        subprocess.run(["git", "apply", ROOT / "bench" / patch], cwd=work, check=True,
-                       env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(work.parent)))
 
 
 def run_tests(work, vendor):
@@ -41,6 +37,9 @@ tokio = { version = "=1.52.3", features = ["macros", "sync", "time", "rt", "test
 tokio-util = { version = "=0.7.18", features = ["time"] }
 pretty_assertions = "=1.4.1"
 """)
+    if vendor is None:
+        subprocess.run(["cargo", "test", "--lib"], cwd=work, check=True)
+        return
     (work / ".cargo").mkdir()
     (work / ".cargo/config.toml").write_text(f'''[source.crates-io]
 replace-with = "local"
@@ -54,9 +53,8 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check-patches", action="store_true")
+    parser.add_argument("--online", action="store_true", help="use crates.io on a clean CI host")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        prepare(ROOT / "port/codex-rust-v0.180.0", Path(folder))
-        if not args.check_patches:
-            run_tests(Path(folder), ROOT / "port/vendor2")
+        prepare(ROOT.parent, Path(folder))
+        run_tests(Path(folder), None if args.online else ROOT / "port/vendor2")

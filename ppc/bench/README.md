@@ -61,5 +61,6 @@ same launcher and roots as the baseline. Keep experiments separate from
 release inputs. A successful replay does not qualify stack depth for all workloads.
 
 Run `python3 bench/test_frames.py` with host Cargo in the prepared tree
-to test both frame intervals with a paused clock. CI checks both patches
-against pinned upstream sources without downloading the vendor tree.
+to test both frame intervals with a paused clock. CI runs the same tests with crates.io dependencies.
+The release uses the checked-in source. Only the older comparison builds
+reverse the timing patches in temporary copies.

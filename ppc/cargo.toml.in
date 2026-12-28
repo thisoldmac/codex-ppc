@@ -48,28 +48,3 @@ replace-with = "vendored-sources"
 
 [source.vendored-sources]
 directory = "@ROOT@/port/vendor2"
-
-# Leopard ABI patches adapted from cmstuberg/rust-darwin-ppc scripts/vendor-fixes.py
-[patch.crates-io]
-notify = { path = "@ROOT@/port/patches/notify-8.2.0" }
-libc = { path = "@ROOT@/port/patches/libc" }
-os_info = { path = "@ROOT@/port/patches/os_info-3.14.0" }
-rustls-platform-verifier = { path = "@ROOT@/port/patches/rustls-platform-verifier-0.7.0" }
-rustls-native-certs = { path = "@ROOT@/port/patches/rustls-native-certs-0.8.3" }
-native-tls = { path = "@ROOT@/port/patches/native-tls-0.2.14" }
-mio = { path = "@ROOT@/port/patches/mio-1.2.4" }
-tokio = { path = "@ROOT@/port/patches/tokio-1.52.3" }
-pagable = { path = "@ROOT@/port/patches/pagable-0.4.1" }
-oai-statsig-rust-client = { path = "@ROOT@/port/patches/oai-statsig-rust-client-0.1.1" }
-starlark = { path = "@ROOT@/port/patches/starlark-0.14.2" }
-allocative = { path = "@ROOT@/port/patches/allocative-0.3.6" }
-objc2 = { path = "@ROOT@/port/patches/objc2-0.6.3" }
-objc2-encode = { path = "@ROOT@/port/patches/objc2-encode-4.1.0" }
-serial2 = { path = "@ROOT@/port/patches/serial2-0.2.33" }
-opentelemetry_sdk = { path = "@ROOT@/port/patches/opentelemetry_sdk-0.31.0" }
-
-[patch."https://github.com/helix-editor/nucleo.git"]
-nucleo = { path = "@ROOT@/port/patches/nucleo-0.5.0" }
-
-[patch."https://github.com/microsoft/mxc"]
-mxc-sdk = { path = "@ROOT@/port/patches/mxc-sdk-1.2.0" }

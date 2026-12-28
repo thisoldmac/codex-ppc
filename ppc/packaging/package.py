@@ -66,7 +66,7 @@ def mpl_sources(port, inventory):
             continue
         name, version, _ = line.split()
         crate = f"{name}-{version}"
-        folder = port / ("patches" if name == "nucleo" else "vendor2") / crate
+        folder = (ROOT / "crates" if name == "nucleo" else port / "vendor2") / crate
         if not (folder / "Cargo.toml").is_file():
             raise ValueError(crate)
         for f in folder.rglob("*"):

@@ -9,7 +9,6 @@ import tarfile
 import tempfile
 
 import compliance
-import patched_source
 import source_bundle
 from package import NAME, ROOT, archive, payload
 from runtime import LIBS, sha256, unpack
@@ -63,7 +62,7 @@ def ports(files, out, repository):
     (out / "Portfile").write_bytes(recipe(dist, repository))
     base = NAME + "-ppcports/"
     port = base + "llm/codex-ppc/"
-    entries = {base + "README.md": ((ROOT / "README.md").read_bytes(), 0o644),
+    entries = {base + "README.md": ((ROOT.parent / "README.md").read_bytes(), 0o644),
                port + "Portfile": (recipe(dist), 0o644),
                port + "dist/" + dist.name: (dist.read_bytes(), 0o644)}
     with tarfile.open(out / (NAME + "-ppcports.tar"), "w") as tar:
@@ -118,10 +117,10 @@ def dmg(files, native, work, out):
 
 
 def sources(out):
-    kit = out / (NAME + "-source.tar.gz")
-    run("git", "-C", ROOT, "archive", "--format=tar.gz", "--prefix=" + NAME + "-source/",
-        "-o", kit.resolve(), "HEAD")
-    return patched_source.build(kit, out)
+    archive_path = out / (NAME + "-patched-source.tar.gz")
+    run("git", "-C", ROOT.parent, "archive", "--format=tar.gz",
+        "--prefix=" + NAME + "-patched-source/", "-o", archive_path.resolve(), "HEAD")
+    return archive_path
 
 
 def main():

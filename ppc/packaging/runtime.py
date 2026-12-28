@@ -33,14 +33,19 @@ def ppc_slice(path):
 
 
 def source_digest():
-    inputs = ["patches/*.patch", "leopard/*.*", "bin/*.py", "bin/g5-link", "bin/ppc-clang",
-              "cargo.toml.in", "bootstrap.toml.in", "standalone/build.sh", "env.sh",
-              "bench/build.sh", "bench/summary.c", "bench/leopard.patch", "bench/interactive.patch"]
+    # Include checked-out content, including edits since the last commit.
+    inputs = ["codex-rs", "ppc/crates", "ppc/leopard", "ppc/bin", "ppc/cargo.toml.in",
+              "ppc/bootstrap.toml.in", "ppc/standalone/build.sh", "ppc/env.sh",
+              "ppc/bench/build.sh", "ppc/bench/summary.c", "ppc/prepare.py", ".cargo"]
+    repo = ROOT.parent
+    names = subprocess.check_output(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *inputs],
+        cwd=repo)
     digest = hashlib.sha256()
-    for pattern in inputs:
-        for path in sorted(ROOT.glob(pattern)):
-            digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
-            digest.update(bytes.fromhex(sha256(path)))
+    for name in sorted(names.rstrip(b"\0").split(b"\0")):
+        path = repo / name.decode()
+        digest.update(name + b"\0")
+        digest.update(bytes.fromhex(sha256(path)))
     return digest.hexdigest()
 
 

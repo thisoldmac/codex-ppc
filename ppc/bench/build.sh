@@ -13,25 +13,31 @@ export CARGO_TARGET_DIR="$G5_BASE/target/bench"
 mkdir -p "$CARGO_TARGET_DIR/bin" "$CARGO_TARGET_DIR/logs"
 cp bin/g5-link bin/compact.py bin/tree_imports.py "$CARGO_TARGET_DIR/bin/"
 export CARGO_TARGET_POWERPC_APPLE_DARWIN_LINKER="$CARGO_TARGET_DIR/bin/g5-link"
-# Preserve paths relative to port/patches. Never edit the prepared release.
-scratch=$(mktemp -d "$G5_BASE/port/bench.XXXXXXXX")
-trap 'rm -rf "$scratch"' EXIT
-cp -R port/codex-rust-v0.180.0/. "$scratch/"
-if [ "$variant" != size ]; then
-    GIT_CEILING_DIRECTORIES="$G5_BASE/port" git -C "$scratch" apply "$G5_BASE/bench/leopard.patch"
+workspace="$G5_BASE/../codex-rs"
+# Reverse only the historical benchmark deltas in a disposable workspace.
+if [ "$variant" != interactive ]; then
+    scratch=$(mktemp -d "$CARGO_TARGET_DIR/bench.XXXXXXXX")
+    trap 'rm -rf "$scratch"' EXIT
+    cp -R "$workspace" "$scratch/codex-rs"
+    ln -s "$G5_BASE" "$scratch/ppc"
+    workspace="$scratch/codex-rs"
+    export GIT_CEILING_DIRECTORIES="$CARGO_TARGET_DIR"
+    git -C "$scratch" apply --reverse "$G5_BASE/bench/interactive.patch"
+    if [ "$variant" = size ]; then
+        git -C "$scratch" apply --reverse "$G5_BASE/bench/leopard.patch"
+    fi
+    unset GIT_CEILING_DIRECTORIES
 fi
-if [ "$variant" = interactive ]; then
-    GIT_CEILING_DIRECTORIES="$G5_BASE/port" git -C "$scratch" apply "$G5_BASE/bench/interactive.patch"
-fi
-"$G5_BASE/bin/ppc-clang" -Os -c bench/summary.c -o "$scratch/summary.o"
+summary="$CARGO_TARGET_DIR/summary-$variant.o"
+"$G5_BASE/bin/ppc-clang" -Os -c bench/summary.c -o "$summary"
 export CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_PANIC=abort
 export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=8
 export CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_STRIP=none
-export CARGO_TARGET_POWERPC_APPLE_DARWIN_RUSTFLAGS="$CARGO_TARGET_POWERPC_APPLE_DARWIN_RUSTFLAGS --remap-path-prefix=$G5_BASE=/build/codex-ppc -C link-arg=-Wl,-headerpad_max_install_names"
+export CARGO_TARGET_POWERPC_APPLE_DARWIN_RUSTFLAGS="$CARGO_TARGET_POWERPC_APPLE_DARWIN_RUSTFLAGS --remap-path-prefix=$(dirname "$G5_BASE")=/build/codex-ppc -C link-arg=-Wl,-headerpad_max_install_names"
 (
-    cd "$scratch/codex-rs"
+    cd "$workspace"
     cargo rustc -j12 --release --target powerpc-apple-darwin --offline --locked \
-        -p codex-cli --bin codex -- -C link-arg="$scratch/summary.o"
+        -p codex-cli --bin codex -- -C link-arg="$summary"
 )
 cp "$CARGO_TARGET_DIR/powerpc-apple-darwin/release/codex" "$CARGO_TARGET_DIR/codex-$variant"
 cp "$CARGO_TARGET_DIR/logs/last-cli" "$CARGO_TARGET_DIR/logs/$variant"

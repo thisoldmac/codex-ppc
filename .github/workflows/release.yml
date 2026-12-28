@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: ppc
+
 jobs:
   test:
     runs-on: macos-15
@@ -28,15 +32,6 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - &source-cargo
-        name: Use the release Cargo for patched sources
-        run: |
-          cd "$RUNNER_TEMP"
-          tool=cargo-1.100.1-aarch64-apple-darwin
-          curl -fsSL --retry 3 "https://static.rust-lang.org/dist/$tool.tar.xz" -o "$tool.tar.xz"
-          echo "cac3f5071773bce283547d7077c6503762d416f30eaf6cfdb0fca7664bd1887f  $tool.tar.xz" | shasum -a 256 -c -
-          tar xf "$tool.tar.xz" "$tool/cargo/bin/cargo"
-          echo "$RUNNER_TEMP/$tool/cargo/bin" >> "$GITHUB_PATH"
       - name: Check dependency licenses and notice coverage
         run: |
           python3 packaging/compliance.py
@@ -45,11 +40,10 @@ jobs:
       - run: python3 bench/test_replay.py
       - run: python3 packaging/test_release.py
       - run: python3 packaging/test_patched_source.py
-      - name: Check upstream patch against pinned sources
+      - name: Check the workspace and run Leopard scheduler tests
         run: |
-          python3 prepare.py --check-upstream
-          python3 bench/test_frames.py --check-patches
-          python3 packaging/compliance.py --upstream
+          cargo metadata --manifest-path ../codex-rs/Cargo.toml --no-deps --locked --format-version 1 > /dev/null
+          python3 bench/test_frames.py --online
 
   package:
     needs: test
@@ -66,7 +60,6 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - *source-cargo
       - name: Fetch pinned native inputs
         env:
           ASSET_ID: ${{ inputs.runtime_asset }}
@@ -83,7 +76,7 @@ jobs:
         run: python3 packaging/compliance.py --draft
       - name: Create a new draft without replacing any release
         if: inputs.draft == true
-        working-directory: assets
+        working-directory: ppc/assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -95,4 +88,4 @@ jobs:
             --target "$GITHUB_SHA" --title "Codex PPC $version" \
             --notes "Unofficial unsigned PowerPC preview for Mac OS X 10.5.8. Choose the standalone DMG or the PPCPorts archive. The patched-source archive includes the expanded Codex tree and modified crates. Library sources and build recipes are in the dependency-sources archive." \
             "${images[0]}" "codex-ppc-$version.tar.gz" "codex-ppc-$version-ppcports.tar" \
-            "codex-ppc-$version-patched-source.tar.gz" "codex-ppc-$version-source.tar.gz" "codex-ppc-$version-dependency-sources.tar" Portfile SHA256SUMS
+            "codex-ppc-$version-patched-source.tar.gz" "codex-ppc-$version-dependency-sources.tar" Portfile SHA256SUMS

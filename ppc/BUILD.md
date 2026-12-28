@@ -1,8 +1,8 @@
 # Building the Leopard port
 
-The release kit contains patches against OpenAI's `rust-v0.180.0` tag, the Leopard adapters and the build tools. It excludes Apple SDKs, the compiler, the Cargo cache and signing material. The PPCPorts recipe installs a prebuilt CLI. A full rebuild currently needs Apple Silicon and a PowerPC linker host.
+Build from a checkout of `main` or the full `*-patched-source.tar.gz` archive. The workspace is in `codex-rs/`. Its Cargo manifest points directly to the modified dependencies in `ppc/crates/`. The SDK, toolchain, unmodified Cargo dependencies and signing material are separate. PPCPorts installs a prebuilt CLI. A rebuild needs Apple Silicon and a PowerPC linker host.
 
-The `*-patched-source.tar.gz` archive expands the kit for inspection. Start in `port/codex-rust-v0.180.0/codex-rs`. Both interactive profile patches are applied. Modified dependencies are in `port/patches`, native adapters in `leopard/` and the certificate adapter in `bench/summary.c`. Unmodified Cargo dependencies and the toolchain are separate. For a rebuild, start with the smaller `*-source.tar.gz` kit so patches apply once.
+Run the following commands from `ppc/`. Preview 6 and earlier release assets retain the original patch-kit layout and their own instructions.
 
 ## Prepare
 
@@ -10,7 +10,7 @@ Use a fresh extraction in a simple path without spaces. Use Python 3.12, Git, CM
 
 1. Extract Rust 1.100.1 source as `rustc-1.100.1-src` (tar.xz SHA-256 `0478d9d8c0e462dfc51bc277c77dab80de8f93d83a39ad8f258bf92e6678a5ad`). Apply the six patches from [rust-darwin-ppc](https://github.com/cmstuberg/rust-darwin-ppc/tree/5069186e5cba5c3bf00b1ea30398a2b3753db2be) in order. Keep that checkout as `rust-port`.
 2. Check out [LLVM](https://github.com/cmstuberg/llvm-project/tree/ab48879463119cf9af8ae736dfa88ed754eb4cb0) as `llvm-project`. Supply your own `sysroot/MacOSX10.5.sdk`, GCC 15 C++ headers in `gcc15/c++`, GCC's fixed `fixed/architecture/ppc/math.h`, and the target's `deps/include/LegacySupport` and `deps/libexec/openssl3` trees.
-3. Run `python3 prepare.py` once. This fetches and verifies Codex and libc, vendors the locked dependencies, applies the port patches and generates the two local configs. Use `--vendor /path/to/vendor` to reuse a trusted versioned vendor tree. The release tag has stale workspace versions in Cargo.lock. Preparation fixes only those versions for vendoring and restores the upstream lock before patching.
+3. Run `python3 prepare.py` to vendor locked dependencies and generate local configuration. Pass `--vendor /path/to/vendor` to reuse a trusted versioned cache. This leaves the checked-in sources untouched.
 
 ## Build
 
@@ -39,11 +39,11 @@ Preview 6 uses compiler path remapping. The measured candidate retained 14 tree-
 
 Run `python3 standalone/test_launcher.py` and `port -D "$PWD/packaging/ppcports/llm/codex-ppc" lint --nitpick`. On Leopard, install the port and run `bash standalone/check-port.sh` from a writable source extraction in your home directory. It uses a disposable home and a loopback provider to exercise the composer, read-only commands, compilation and patching.
 
-After dependency changes, source `env.sh` in Bash. From `port/codex-rust-v0.180.0/codex-rs` run `cargo tree --offline --locked -p codex-cli --target powerpc-apple-darwin -e normal --prefix none --format '{p}|{l}' > "$G5_BASE/standalone/tree"`. Run `python3 standalone/notice.py` from the kit root. Review supplemental notices and the MPL source inventory before redistribution.
+After dependency changes, source `env.sh` in Bash. From `../codex-rs` run `cargo tree --offline --locked -p codex-cli --target powerpc-apple-darwin -e normal --prefix none --format '{p}|{l}' > "$G5_BASE/standalone/tree"`. Run `python3 standalone/notice.py` from `ppc/`. Review supplemental notices and the MPL source inventory before redistribution.
 
 ## GitHub Actions
 
-Pushes and pull requests run launcher tests, build and unpack fixture packages, check input rejection and apply the upstream patch on macOS. No pull request runs on the link host.
+Pushes and pull requests run launcher tests, build and unpack fixture packages, check input rejection and test the checked-in scheduler and release source archive on macOS. No pull request runs on the link host.
 
 For a dual release, use the product from the native link above. Run `packaging/dmg/runtime.sh` on Leopard with the link tag after creating `~/Lab/CodexDMG`. Transfer only the resulting codex executable and seven dylibs to a clean runtime directory on the build Mac. Obtain the matching curl-ca-bundle.crt from PPCPorts. Check the versions and texts in `packaging/dmg/licenses`.
 
@@ -56,20 +56,20 @@ Review the native build and record those two digests in `packaging/runtime.sha25
 
 Configure the GitHub environment `leopard-release` with required reviewers and default-branch access. After approval to upload, attach runtime.tar.gz to a separate staging draft in the same repository. Keep that draft private. Run **Leopard packages** manually on the default branch with the runtime asset's numeric ID. The workflow needs contents write access for GitHub's draft assets. The default run verifies and discards the output. Select **Also create a draft GitHub release** to retain the packages for review. No workflow publishes or submits a ports PR.
 
-The draft contains the unsigned DMG, binary distfile, local PPCPorts archive, source kit, expanded patched source, release URL Portfile and SHA256SUMS. Use the local archive for prepublication tests. Its embedded Portfile reads the adjacent distfile. The separate Portfile targets the public release URL and becomes usable after publication.
+The draft contains the unsigned DMG, binary distfile, local PPCPorts archive, full source archive, release URL Portfile and SHA256SUMS. Use the local archive for prepublication tests. Its embedded Portfile reads the adjacent distfile. The separate Portfile targets the public release URL and becomes usable after publication.
 
 Before publishing, check the notices and redistribution terms, verify SHA256SUMS, run `bash packaging/dmg/check-leopard.sh /absolute/path/to/image.dmg` on Leopard from a writable source extraction, then run the installed port checks above. Verify interactive operation on hardware. The hosted tests cannot execute the PowerPC CLI.
 
 ## License checks
 
 Run `python3 packaging/compliance.py` and `python3 packaging/test_compliance.py`.
-The hosted check also applies the pinned upstream patch and runs
-`python3 packaging/compliance.py --upstream` against Cargo.lock.
+The checks compare the dependency inventory with the checked-in Cargo.lock.
+Use a Git checkout for release packaging and source digest checks.
 
 When dependencies change, regenerate the Cargo tree and Third-party.txt as
 above. Review each new expression in `licenses/choices.json`, retaining
 conjunctive obligations. Run `python3 packaging/inventory.py` on the prepared
-tree, then check every added crate, bundled asset and nested native library.
+tree with `origin/upstream` at the matching release, then check every added crate, bundled asset and nested native library.
 The top-level notice collector cannot discover all of these. Refresh the
 supplements, source URLs, digest pins and Portfile when inputs change.
 The Rust 1.100.1 COPYRIGHT-library.html came from the aarch64-apple-darwin
@@ -92,3 +92,15 @@ under runtime, sources and report_sha256. Use the actual reviewed hashes.
 Run `python3 packaging/compliance.py --draft` before requesting a draft.
 The check verifies file integrity. Reviewers decide whether the evidence is
 sufficient. Keep the release environment restricted to trusted reviewers.
+
+
+## Upstream updates
+
+The first `upstream` snapshot matches OpenAI’s `rust-v0.180.0` tree at
+`cc8ab2ea5654c15673ca3095fee461c88429a0c3`. Its history starts at that snapshot.
+For each update, commit the next pristine release tree on top of `upstream`.
+Verify its Git tree ID against OpenAI’s tag and use `[skip ci]` on snapshot commits.
+Merge that branch into a port update branch based on `main`. Resolve changes to
+the Rust workspace, local crates and lockfile there. Keep only the port’s own
+Actions workflows and repository settings on `main`. Refresh the inventory,
+reviewed inputs and native binary together before creating a release.
