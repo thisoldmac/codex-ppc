@@ -2,8 +2,6 @@
 
 Unofficial 32-bit PowerPC port of [OpenAI Codex CLI](https://github.com/openai/codex) 0.180.0 for Mac OS X 10.5.8 Leopard. The CLI runs on your Mac with cloud inference. No second Mac required.
 
-Developed on a Power Mac G5 Quad. Both Preview 5 installers still need hardware testing. G4 compatibility is unverified. Tiger is unsupported.
-
 ## Install
 
 Choose one installer.
@@ -29,13 +27,17 @@ cd ~/Lab/my-project
 codex
 ```
 
-Check access with `/status` or change it with `/permissions`. Leopard supports one writable workspace. Sandboxed commands cannot use the network or write hidden files. Keep sensitive files outside the workspace.
+Check access with `/status` or change it with `/permissions`.
 
-## Terminal
+`Ctrl+T` expands collapsed output. `Esc` returns to the latest output.
 
-- `Ctrl+T` expands collapsed output. `Esc` returns to the latest output.
-- If Terminal intercepts Page Up, start with `codex -c 'tui.keymap.global.select_transcript="ctrl-x"'`. Press `Ctrl+X`, navigate with the arrows or `g` and `G`, then press `q` to return.
-- Stock Terminal has limited color and mouse support. JavaScript Code Mode is unavailable. Web search defaults to off.
+## Limitations and known issues
+
+- **Compatibility** — Developed on a Power Mac G5 Quad running 10.5.8. Both Preview 5 installers still need hardware testing. G4 compatibility is unverified. Tiger is unsupported.
+- **Scrollback** — Earlier output can disappear from Terminal's scrollback. Use Codex's transcript view instead. If Terminal intercepts Page Up, launch with `codex -c 'tui.keymap.global.select_transcript="ctrl-x"'`. Press `Ctrl+X`, navigate with the arrows or `g` and `G`, then press `q` to return.
+- **Color and mouse input** — Leopard's Terminal has a limited palette and may ignore clicks. Use the keyboard to navigate.
+- **Sandbox** — Leopard supports one writable workspace. Sandboxed commands cannot access the network or write hidden files. Keep sensitive files outside the workspace.
+- **Features** — JavaScript Code Mode is unavailable. Web search defaults to off.
 
 ## Remove
 
