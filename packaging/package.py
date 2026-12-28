@@ -48,11 +48,12 @@ def binary(path, prefix):
     return data
 
 
-def archive(stream, entries):
+def archive(stream, entries, *, mtime=0):
     with gzip.GzipFile(fileobj=stream, filename="", mode="wb", mtime=0, compresslevel=6) as gz:
         with tarfile.open(fileobj=gz, mode="w", format=tarfile.GNU_FORMAT) as tar:
             for path, (data, mode) in sorted(entries.items()):
                 member = tarfile.TarInfo(path)
+                member.mtime = mtime
                 member.mode = mode
                 member.size = len(data)
                 tar.addfile(member, io.BytesIO(data))

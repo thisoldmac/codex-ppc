@@ -26,9 +26,13 @@ class Packages(unittest.TestCase):
         remote = (self.out / "Portfile").read_text()
         self.assertIn("https://github.com/example/project/releases/download/" + release.TAG + "/", remote)
         self.assertIn("port:libgcc15 ", remote)
+        self.assertNotRegex(remote, r"(?m)^conflicts\s+codex$")
+        with tarfile.open(dist) as tar:
+            self.assertTrue(all(entry.mtime == release.PORT_MTIME for entry in tar))
         self.assertIn(hashlib.sha256(dist.read_bytes()).hexdigest(), remote)
         self.assertIn(str(dist.stat().st_size), remote)
         with tarfile.open(self.out / (package.NAME + "-ppcports.tar")) as tar:
+            self.assertTrue(all(entry.mtime == release.PORT_MTIME for entry in tar))
             port = package.NAME + "-ppcports/llm/codex-ppc/"
             self.assertIn(b"file://${portpath}/dist/", tar.extractfile(port + "Portfile").read())
             self.assertEqual(dist.read_bytes(), tar.extractfile(port + "dist/" + dist.name).read())

@@ -17,6 +17,8 @@ PORTFILE = ROOT / "packaging/ppcports/llm/codex-ppc/Portfile"
 DMG = ROOT / "packaging/dmg"
 VERSION = NAME.removeprefix("codex-ppc-")
 TAG = "v" + VERSION
+# Leopard tar warns for files dated at the Unix epoch.
+PORT_MTIME = 978307200  # 2001-01-01 UTC
 
 
 def run(*cmd, **kwargs):
@@ -50,7 +52,7 @@ def ports(files, out, repository):
     dist = out / (NAME + ".tar.gz")
     expected = {NAME + "/" + path: entry for path, entry in files.items()}
     with dist.open("wb") as stream:
-        archive(stream, expected)
+        archive(stream, expected, mtime=PORT_MTIME)
     with tarfile.open(dist) as tar:
         if sorted(tar.getnames()) != sorted(expected):
             raise ValueError("distfile inventory")
@@ -66,6 +68,7 @@ def ports(files, out, repository):
     with tarfile.open(out / (NAME + "-ppcports.tar"), "w") as tar:
         for name, (data, mode) in entries.items():
             info = tarfile.TarInfo(name)
+            info.mtime = PORT_MTIME
             info.mode, info.size = mode, len(data)
             tar.addfile(info, io.BytesIO(data))
 

@@ -10,7 +10,6 @@ platforms           {darwin == 9.*}
 supported_archs     ppc
 license             Apache-2 MPL-2 MIT BSD APSL-2 ISC Zlib Unicode-3 CDLA-Permissive-2 public-domain
 maintainers         nomaintainer
-conflicts           codex
 
 description         Unofficial PowerPC build of the OpenAI Codex CLI
 long_description    ${description} for Mac OS X 10.5.8. This binary preview uses \
@@ -18,9 +17,9 @@ long_description    ${description} for Mac OS X 10.5.8. This binary preview uses
 homepage            https://github.com/openai/codex
 master_sites        file://${portpath}/dist/
 distname            ${name}-${version}-ppc.${revision}
-checksums           rmd160  b5acb86f105fc9e4661b801b8fb3c0e6bf8a6e01 \
-                    sha256  accec5c36712969d1425233e10a2980b95b4fa1271c632e5b5fe2dd73c5d32f1 \
-                    size    72915165
+checksums           rmd160  451e3d81deaaf30eb237a3338f7df0d5498147a9 \
+                    sha256  b522a53fd0ef2ece3c214f34b1f2fef558e6628f2a1750f6e608c646c8752e38 \
+                    size    72915034
 
 depends_lib         port:libgcc15 \
                     port:libiconv \
