@@ -9,6 +9,7 @@ import tarfile
 import tempfile
 
 import compliance
+import patched_source
 import source_bundle
 from package import NAME, ROOT, archive, payload
 from runtime import LIBS, sha256, unpack
@@ -116,6 +117,13 @@ def dmg(files, native, work, out):
     shutil.move(image, out / image.name)
 
 
+def sources(out):
+    kit = out / (NAME + "-source.tar.gz")
+    run("git", "-C", ROOT, "archive", "--format=tar.gz", "--prefix=" + NAME + "-source/",
+        "-o", kit.resolve(), "HEAD")
+    return patched_source.build(kit, out)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("runtime", type=Path)
@@ -136,8 +144,7 @@ def main():
         source_bundle.build(args.source_cache or work / "cache", native / "roots.pem", out)
         ports(files, out, args.repository)
         dmg(files, native, work, out)
-        run("git", "-C", ROOT, "archive", "--format=tar.gz", "--prefix=" + NAME + "-source/",
-            "-o", out / (NAME + "-source.tar.gz"), "HEAD")
+        sources(out)
         sums = "".join(f"{sha256(p)}  {p.name}\n" for p in sorted(out.iterdir()))
         (out / "SHA256SUMS").write_text(sums)
         run("shasum", "-a", "256", "-c", "SHA256SUMS", cwd=out)

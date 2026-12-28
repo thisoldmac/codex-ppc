@@ -2,6 +2,8 @@
 
 The release kit contains patches against OpenAI's `rust-v0.180.0` tag, the Leopard adapters and the build tools. It excludes Apple SDKs, the compiler, the Cargo cache and signing material. The PPCPorts recipe installs a prebuilt CLI. A full rebuild currently needs Apple Silicon and a PowerPC linker host.
 
+The `*-patched-source.tar.gz` archive expands the kit for inspection. Start in `port/codex-rust-v0.180.0/codex-rs`. Both interactive profile patches are applied. Modified dependencies are in `port/patches`, native adapters in `leopard/` and the certificate adapter in `bench/summary.c`. Unmodified Cargo dependencies and the toolchain are separate. For a rebuild, start with the smaller `*-source.tar.gz` kit so patches apply once.
+
 ## Prepare
 
 Use a fresh extraction in a simple path without spaces. Use Python 3.12, Git, CMake, Ninja and Cargo 1.100.1 on the build Mac. Put the arm64 Cargo executable in `bin/cargo` and prepend `$PWD/bin` to PATH.
@@ -54,7 +56,7 @@ Review the native build and record those two digests in `packaging/runtime.sha25
 
 Configure the GitHub environment `leopard-release` with required reviewers and default-branch access. After approval to upload, attach runtime.tar.gz to a separate staging draft in the same repository. Keep that draft private. Run **Leopard packages** manually on the default branch with the runtime asset's numeric ID. The workflow needs contents write access for GitHub's draft assets. The default run verifies and discards the output. Select **Also create a draft GitHub release** to retain the packages for review. No workflow publishes or submits a ports PR.
 
-The draft contains the unsigned DMG, binary distfile, local PPCPorts archive, source kit, release URL Portfile and SHA256SUMS. Use the local archive for prepublication tests. Its embedded Portfile reads the adjacent distfile. The separate Portfile targets the public release URL and becomes usable after publication.
+The draft contains the unsigned DMG, binary distfile, local PPCPorts archive, source kit, expanded patched source, release URL Portfile and SHA256SUMS. Use the local archive for prepublication tests. Its embedded Portfile reads the adjacent distfile. The separate Portfile targets the public release URL and becomes usable after publication.
 
 Before publishing, check the notices and redistribution terms, verify SHA256SUMS, run `bash packaging/dmg/check-leopard.sh /absolute/path/to/image.dmg` on Leopard from a writable source extraction, then run the installed port checks above. Verify interactive operation on hardware. The hosted tests cannot execute the PowerPC CLI.
 

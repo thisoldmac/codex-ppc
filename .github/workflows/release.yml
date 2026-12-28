@@ -28,6 +28,15 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+      - &source-cargo
+        name: Use the release Cargo for patched sources
+        run: |
+          cd "$RUNNER_TEMP"
+          tool=cargo-1.100.1-aarch64-apple-darwin
+          curl -fsSL --retry 3 "https://static.rust-lang.org/dist/$tool.tar.xz" -o "$tool.tar.xz"
+          echo "cac3f5071773bce283547d7077c6503762d416f30eaf6cfdb0fca7664bd1887f  $tool.tar.xz" | shasum -a 256 -c -
+          tar xf "$tool.tar.xz" "$tool/cargo/bin/cargo"
+          echo "$RUNNER_TEMP/$tool/cargo/bin" >> "$GITHUB_PATH"
       - name: Check dependency licenses and notice coverage
         run: |
           python3 packaging/compliance.py
@@ -35,6 +44,7 @@ jobs:
       - run: python3 standalone/test_launcher.py
       - run: python3 bench/test_replay.py
       - run: python3 packaging/test_release.py
+      - run: python3 packaging/test_patched_source.py
       - name: Check upstream patch against pinned sources
         run: |
           python3 prepare.py --check-upstream
@@ -56,6 +66,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+      - *source-cargo
       - name: Fetch pinned native inputs
         env:
           ASSET_ID: ${{ inputs.runtime_asset }}
@@ -82,6 +93,6 @@ jobs:
           version="${BASH_REMATCH[1]}"
           gh release create "v$version" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
             --target "$GITHUB_SHA" --title "Codex PPC $version" \
-            --notes "Unofficial unsigned PowerPC preview for Mac OS X 10.5.8. Choose the standalone DMG or the PPCPorts archive. Library sources and build recipes are in the dependency-sources archive." \
+            --notes "Unofficial unsigned PowerPC preview for Mac OS X 10.5.8. Choose the standalone DMG or the PPCPorts archive. The patched-source archive includes the expanded Codex tree and modified crates. Library sources and build recipes are in the dependency-sources archive." \
             "${images[0]}" "codex-ppc-$version.tar.gz" "codex-ppc-$version-ppcports.tar" \
-            "codex-ppc-$version-source.tar.gz" "codex-ppc-$version-dependency-sources.tar" Portfile SHA256SUMS
+            "codex-ppc-$version-patched-source.tar.gz" "codex-ppc-$version-source.tar.gz" "codex-ppc-$version-dependency-sources.tar" Portfile SHA256SUMS

@@ -48,7 +48,9 @@ Both leave your login and history in `~/.codex`.
 
 ## Build and release
 
-The [source kit](BUILD.md) contains patches against upstream Codex and its dependencies. The G5 performs the final link. [GitHub Actions](.github/workflows/release.yml) tests packaging on pushes and pull requests. A manual run builds both installers from the same checksum-pinned executable and can create a draft release.
+Download `*-patched-source.tar.gz` to browse the complete patched Codex tree and modified crates under `port/`. Use the smaller [source kit](BUILD.md) to rebuild.
+
+The G5 performs the final link. [GitHub Actions](.github/workflows/release.yml) tests packaging on pushes and pull requests. A manual run builds both installers from the same checksum-pinned executable and can create a draft release.
 
 [Apache 2.0](LICENSE) · [Notices](NOTICE) · [Dependency licenses](standalone/licenses/Third-party.txt)
 
