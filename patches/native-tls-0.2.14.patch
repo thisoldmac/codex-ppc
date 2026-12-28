@@ -1,0 +1,64 @@
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -58,29 +58,29 @@
+ alpn = ["security-framework/alpn"]
+ vendored = ["openssl/vendored"]
+ 
+-[target.'cfg(not(any(target_os = "windows", target_vendor = "apple")))'.dependencies.log]
++[target.'cfg(not(any(target_os = "windows", all(target_vendor = "apple", not(target_arch = "powerpc")))))'.dependencies.log]
+ version = "0.4.5"
+ 
+-[target.'cfg(not(any(target_os = "windows", target_vendor = "apple")))'.dependencies.openssl]
++[target.'cfg(not(any(target_os = "windows", all(target_vendor = "apple", not(target_arch = "powerpc")))))'.dependencies.openssl]
+ version = "0.10.69"
+ 
+-[target.'cfg(not(any(target_os = "windows", target_vendor = "apple")))'.dependencies.openssl-probe]
++[target.'cfg(not(any(target_os = "windows", all(target_vendor = "apple", not(target_arch = "powerpc")))))'.dependencies.openssl-probe]
+ version = "0.1"
+ 
+-[target.'cfg(not(any(target_os = "windows", target_vendor = "apple")))'.dependencies.openssl-sys]
++[target.'cfg(not(any(target_os = "windows", all(target_vendor = "apple", not(target_arch = "powerpc")))))'.dependencies.openssl-sys]
+ version = "0.9.81"
+ 
+-[target.'cfg(target_os = "macos")'.dependencies.tempfile]
++[target.'cfg(all(target_os = "macos", not(target_arch = "powerpc")))'.dependencies.tempfile]
+ version = "3.1.0"
+ 
+ [target.'cfg(target_os = "windows")'.dependencies.schannel]
+ version = "0.1.17"
+ 
+-[target.'cfg(target_vendor = "apple")'.dependencies.libc]
++[target.'cfg(all(target_vendor = "apple", not(target_arch = "powerpc")))'.dependencies.libc]
+ version = "0.2"
+ 
+-[target.'cfg(target_vendor = "apple")'.dependencies.security-framework]
++[target.'cfg(all(target_vendor = "apple", not(target_arch = "powerpc")))'.dependencies.security-framework]
+ version = "2.0.0"
+ 
+-[target.'cfg(target_vendor = "apple")'.dependencies.security-framework-sys]
++[target.'cfg(all(target_vendor = "apple", not(target_arch = "powerpc")))'.dependencies.security-framework-sys]
+ version = "2.0.0"
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -103,16 +103,16 @@
+ use std::io;
+ use std::result;
+ 
+-#[cfg(not(any(target_os = "windows", target_vendor = "apple")))]
++#[cfg(not(any(target_os = "windows", all(target_vendor = "apple", not(target_arch = "powerpc")))))]
+ #[macro_use]
+ extern crate log;
+-#[cfg(target_vendor = "apple")]
++#[cfg(all(target_vendor = "apple", not(target_arch = "powerpc")))]
+ #[path = "imp/security_framework.rs"]
+ mod imp;
+ #[cfg(target_os = "windows")]
+ #[path = "imp/schannel.rs"]
+ mod imp;
+-#[cfg(not(any(target_vendor = "apple", target_os = "windows")))]
++#[cfg(not(any(all(target_vendor = "apple", not(target_arch = "powerpc")), target_os = "windows")))]
+ #[path = "imp/openssl.rs"]
+ mod imp;
+ 

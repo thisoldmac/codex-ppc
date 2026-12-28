@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Stage PPC objects on the build Mac, then let Leopard's native ld link them."""
+import gzip, os, shlex, sys, subprocess, tempfile, shutil
+from pathlib import Path
+from compact import LinkInputs
+base=Path(__file__).resolve().parents[1]
+ssh=shlex.split(os.environ['G5_SSH'])
+guard='test "$(sw_vers -productVersion)" = 10.5.8 && cd "$HOME/Lab/codex-ppc" && '
+def remote(cmd, **kwargs):
+    return subprocess.run(ssh+[guard+cmd],check=True,**kwargs)
+args=[]
+for a in sys.argv[1:]:
+    args.extend(shlex.split(Path(a[1:]).read_text()) if a.startswith('@') else [a])
+if '-o' not in args:sys.exit('expected an output file')
+out=Path(args[args.index('-o')+1]).resolve()
+cli=any('libcodex_cli-' in a or 'libcodex_core-' in a for a in args)
+tmp=base/'stage'
+tmp.mkdir(exist_ok=True)
+work=Path(tempfile.mkdtemp(prefix='link-',dir=tmp))
+files=work/'inputs'
+inputs=LinkInputs(str(files))
+params=[]
+if cli:
+    params.extend(['../leopard/'+name+'.o' for name in ('process','permissions','ownership','watch','audio','darwin','tree-abi')])
+    params.extend(['-framework','AudioUnit','-framework','CoreServices','-lproc'])
+objects=[]
+it=iter(args)
+for a in it:
+    if a=='-o':
+        next(it)
+        params.extend(['-o','product'])
+    elif a=='-Wl,-exported_symbols_list':
+        option=next(it)
+        if not option.startswith('-Wl,'):sys.exit('invalid export list')
+        shutil.copyfile(option[4:], files/'exports')
+        params.extend([a,'-Wl,inputs/exports'])
+    elif a=='-framework':
+        name=next(it)
+        if name!='LocalAuthentication':
+            params.extend([a,{'CoreGraphics':'ApplicationServices','CFNetwork':'CoreServices'}.get(name,name)])
+    elif a in ('-isysroot','-syslibroot'):
+        next(it)
+    elif a.startswith('-Wl,-syslibroot,') or a.startswith('-L') or a=='-L':
+        if a=='-L':next(it)
+    elif a.startswith('/opt/local/'):
+        params.append(a)
+    elif a.endswith(('.rlib','.o','.a')) and not a.startswith('-'):
+        path=Path(a).resolve(strict=True)
+        if path.suffix=='.a' or not cli:
+            dest=files/path.name
+            if dest.exists() and not dest.samefile(path):sys.exit('duplicate '+path.name)
+            if not dest.exists():shutil.copyfile(path,dest)
+        else:
+            dest=Path(inputs.compact(str(path)))
+        name='inputs/'+dest.name
+        if path.suffix=='.o':
+            if not objects:params+=['-Wl,-filelist,objects']
+            objects.append(name)
+        else:params.append(name)
+    else:
+        params.append(a)
+(work/'objects').write_text(''.join(x+'\n' for x in objects))
+params+=['-L/opt/local/libexec/openssl3/lib','-L/opt/local/lib']
+(work/'link.sh').write_text('set -eu\nfind inputs \\( -name "*.rlib" -o -name "*.a" \\) -exec /usr/bin/ranlib {} +\nexec /opt/local/bin/gcc-mp-15 '+shlex.join(params)+'\n')
+stage=work.name
+remote('test "$(df -k . | tail -1 | awk \'{print $4}\')" -gt 100000000 && mkdir -m700 '+stage)
+with subprocess.Popen(['/usr/bin/tar','-czf','-','objects','link.sh','inputs'],cwd=work,stdout=subprocess.PIPE,env=dict(os.environ,COPYFILE_DISABLE='1')) as proc:
+    remote('cd '+stage+' && tar -xzf -',stdin=proc.stdout)
+    if proc.wait():sys.exit('archive transfer failed')
+remote('cd '+stage+' && bash link.sh')
+# The debug executable compresses well over the G5's SSH connection.
+with subprocess.Popen(ssh+[guard+'gzip -1c '+stage+'/product'], stdout=subprocess.PIPE) as proc:
+    with gzip.GzipFile(fileobj=proc.stdout,mode='rb') as src, out.open('wb') as f:
+        shutil.copyfileobj(src,f,1024*1024)
+    if proc.wait():sys.exit('product transfer failed')
+out.chmod(0o755)
+with out.open('rb') as f:
+    if f.read(8)!=bytes.fromhex('feedface00000012'):sys.exit('invalid PowerPC product')
+# Only remove this invocation's staging copies. Keep the executable and link record.
+remote('cd '+stage+' && test -s product && rm -rf inputs')
+shutil.rmtree(files)
+(base/'logs'/('last-cli' if cli else 'last-probe')).write_text(stage+'\n')
+print('G5 linked',stage,file=sys.stderr)

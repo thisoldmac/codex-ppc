@@ -1,0 +1,15 @@
+OpenAI Codex
+Copyright 2025 OpenAI
+
+This project includes code derived from [Ratatui](https://github.com/ratatui/ratatui), licensed under the MIT license.
+Copyright (c) 2016-2022 Florian Dehau
+Copyright (c) 2023-2025 The Ratatui Developers
+
+Codex PPC 0.180.0, preview 5
+Unofficial modified build for Mac OS X 10.5.8 on PowerPC.
+Changes cover platform APIs, direct tool dispatch, sandboxing, terminal
+rendering, build tooling and packaging. See patches/ for the changed files.
+Dependency patches retain their respective upstream licenses. Leopard ABI
+work draws on cmstuberg/rust-darwin-ppc. See licenses/ and Third-party.txt.
+The binary archive includes the MPL-2.0 crate sources in mpl-sources.tar.gz,
+including the modified nucleo crate.

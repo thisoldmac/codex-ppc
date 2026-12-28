@@ -1,0 +1,40 @@
+# Building the Leopard port
+
+The release kit contains patches against OpenAI's `rust-v0.180.0` tag, the Leopard adapters and the build tools. It excludes Apple SDKs, the compiler, the Cargo cache and signing material. The PPCPorts recipe installs a prebuilt CLI. A full rebuild currently needs Apple Silicon and a PowerPC linker host.
+
+## Prepare
+
+Use a fresh extraction in a simple path without spaces. Use Python 3.12, Git, CMake, Ninja and Cargo 1.100.1 on the build Mac. Put the arm64 Cargo executable in `bin/cargo` and prepend `$PWD/bin` to PATH.
+
+1. Extract Rust 1.100.1 source as `rustc-1.100.1-src` (tar.xz SHA-256 `0478d9d8c0e462dfc51bc277c77dab80de8f93d83a39ad8f258bf92e6678a5ad`). Apply the six patches from [rust-darwin-ppc](https://github.com/cmstuberg/rust-darwin-ppc/tree/5069186e5cba5c3bf00b1ea30398a2b3753db2be) in order. Keep that checkout as `rust-port`.
+2. Check out [LLVM](https://github.com/cmstuberg/llvm-project/tree/ab48879463119cf9af8ae736dfa88ed754eb4cb0) as `llvm-project`. Supply your own `sysroot/MacOSX10.5.sdk`, GCC 15 C++ headers in `gcc15/c++`, GCC's fixed `fixed/architecture/ppc/math.h`, and the target's `deps/include/LegacySupport` and `deps/libexec/openssl3` trees.
+3. Run `python3 prepare.py` once. This fetches and verifies Codex and libc, vendors the locked dependencies, applies the port patches and generates the two local configs. Use `--vendor /path/to/vendor` to reuse a trusted versioned vendor tree. The release tag has stale workspace versions in Cargo.lock. Preparation fixes only those versions for vendoring and restores the upstream lock before patching.
+
+## Build
+
+On a 10.5.8 PowerPC host with Xcode 3, GCC 15, LegacySupport, OpenSSL 3 and libiconv from PPCPorts, create `~/Lab/codex-ppc`. Copy `leopard/` there and copy `port/vendor2/tree-sitter-0.25.10/include` to `vendor2/tree-sitter-0.25.10/include` beneath it. Run `bash ~/Lab/codex-ppc/leopard/build.sh`.
+
+On the build Mac, set G5_SSH to a working noninteractive SSH command with a verified host key and the destination as its last argument. Use a local SSH alias. The compiler sends objects to the link host and retrieves the linked product.
+
+```sh
+export G5_SSH='ssh -o BatchMode=yes leopard'
+sh rust-port/scripts/build-llvm-for-rustc.sh "$PWD/llvm-project" "$PWD/llvm"
+bash build-clang.sh
+bash build-host.sh
+bash build-std.sh
+bash standalone/build.sh
+tag=$(cat logs/last-cli)
+$G5_SSH "bash -s -- $tag" < standalone/strip.sh
+$G5_SSH "cat Lab/codex-ppc/$tag/codex" > stage/codex
+python3 packaging/package.py stage/codex packaging/ppcports/llm/codex-ppc/dist
+```
+
+Check the load commands and refresh all three Portfile checksums for a new build. The CLI needs four loader-relative libraries. The Portfile links these and the CA bundle to PPCPorts files. The sandbox assumes the default prefix.
+
+Preview 5 predates compiler path remapping. The packager accepts `--preview-root` only for the exact stripped preview input, replacing build paths in string constants with equal-length neutral paths. Future builds use compiler remapping. The archive is unsigned.
+
+## Verify
+
+Run `python3 standalone/test_launcher.py` and `port -D "$PWD/packaging/ppcports/llm/codex-ppc" lint --nitpick`. On Leopard, install the port and run `bash standalone/check-port.sh` from a writable source extraction in your home directory. It uses a disposable home and a loopback provider to exercise the composer, read-only commands, compilation and patching.
+
+After dependency changes, source `env.sh` in Bash. From `port/codex-rust-v0.180.0/codex-rs` run `cargo tree --offline --locked -p codex-cli --target powerpc-apple-darwin -e normal --prefix none --format '{p}|{l}' > "$G5_BASE/standalone/tree"`. Run `python3 standalone/notice.py` from the kit root. Review supplemental notices and the MPL source inventory before redistribution.

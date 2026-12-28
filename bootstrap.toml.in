@@ -1,0 +1,29 @@
+change-id = "ignore"
+profile = "dist"
+[llvm]
+download-ci-llvm = false
+link-shared = true
+[build]
+build = "aarch64-apple-darwin"
+host = ["aarch64-apple-darwin"]
+target = ["aarch64-apple-darwin", "powerpc-apple-darwin"]
+docs = false
+extended = false
+locked-deps = true
+vendor = true
+[rust]
+remap-debuginfo = true
+channel = "stable"
+deny-warnings = false
+download-rustc = false
+llvm-tools = false
+lto = "off"
+llvm-bitcode-linker = false
+[target.aarch64-apple-darwin]
+llvm-config = "@ROOT@/llvm/bin/llvm-config"
+[target.powerpc-apple-darwin]
+linker = "@ROOT@/bin/g5-link"
+cc = "@ROOT@/bin/ppc-clang"
+cxx = "@ROOT@/bin/ppc-clang++"
+ar = "@ROOT@/llvm/bin/llvm-ar"
+ranlib = "@ROOT@/llvm/bin/llvm-ranlib"

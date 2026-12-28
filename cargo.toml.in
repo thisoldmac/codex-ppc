@@ -1,0 +1,75 @@
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/dzbarsky/rules_rust?rev=b56cbaa8465e74127f1ea216f813cd377295ad81"]
+git = "https://github.com/dzbarsky/rules_rust"
+rev = "b56cbaa8465e74127f1ea216f813cd377295ad81"
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/helix-editor/nucleo.git?rev=4253de9faabb4e5c6d81d946a5e35a90f87347ee"]
+git = "https://github.com/helix-editor/nucleo.git"
+rev = "4253de9faabb4e5c6d81d946a5e35a90f87347ee"
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/hyperium/h3?rev=e07e69412876f7e26f026bd75a48b2704d8c8283"]
+git = "https://github.com/hyperium/h3"
+rev = "e07e69412876f7e26f026bd75a48b2704d8c8283"
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/microsoft/mxc?rev=d666552e8d88074f337ac522973341221f5f15cb"]
+git = "https://github.com/microsoft/mxc"
+rev = "d666552e8d88074f337ac522973341221f5f15cb"
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/modelcontextprotocol/rust-sdk?rev=3a03a8418e431cea9329c0956e4f680c99e6047b"]
+git = "https://github.com/modelcontextprotocol/rust-sdk"
+rev = "3a03a8418e431cea9329c0956e4f680c99e6047b"
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/openai-oss-forks/crossterm?rev=dba8a0c326f197ff20ad2653cbecd736eb8374d0"]
+git = "https://github.com/openai-oss-forks/crossterm"
+rev = "dba8a0c326f197ff20ad2653cbecd736eb8374d0"
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/openai-oss-forks/rusty_v8.git?rev=90a65f887a0c0f048f3784afbcb320b373c8a2e0"]
+git = "https://github.com/openai-oss-forks/rusty_v8.git"
+rev = "90a65f887a0c0f048f3784afbcb320b373c8a2e0"
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/openai-oss-forks/tokio-tungstenite?rev=7a920470d62138955446b64220c7609e46ad770e"]
+git = "https://github.com/openai-oss-forks/tokio-tungstenite"
+rev = "7a920470d62138955446b64220c7609e46ad770e"
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/openai-oss-forks/tungstenite-rs?rev=e19950ef7828cb311e6d51a6bedcebf0192e055c"]
+git = "https://github.com/openai-oss-forks/tungstenite-rs"
+rev = "e19950ef7828cb311e6d51a6bedcebf0192e055c"
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "@ROOT@/port/vendor2"
+
+# Leopard ABI patches adapted from cmstuberg/rust-darwin-ppc scripts/vendor-fixes.py
+[patch.crates-io]
+notify = { path = "@ROOT@/port/patches/notify-8.2.0" }
+libc = { path = "@ROOT@/port/patches/libc" }
+os_info = { path = "@ROOT@/port/patches/os_info-3.14.0" }
+rustls-platform-verifier = { path = "@ROOT@/port/patches/rustls-platform-verifier-0.7.0" }
+rustls-native-certs = { path = "@ROOT@/port/patches/rustls-native-certs-0.8.3" }
+native-tls = { path = "@ROOT@/port/patches/native-tls-0.2.14" }
+mio = { path = "@ROOT@/port/patches/mio-1.2.4" }
+tokio = { path = "@ROOT@/port/patches/tokio-1.52.3" }
+pagable = { path = "@ROOT@/port/patches/pagable-0.4.1" }
+oai-statsig-rust-client = { path = "@ROOT@/port/patches/oai-statsig-rust-client-0.1.1" }
+starlark = { path = "@ROOT@/port/patches/starlark-0.14.2" }
+allocative = { path = "@ROOT@/port/patches/allocative-0.3.6" }
+objc2 = { path = "@ROOT@/port/patches/objc2-0.6.3" }
+objc2-encode = { path = "@ROOT@/port/patches/objc2-encode-4.1.0" }
+serial2 = { path = "@ROOT@/port/patches/serial2-0.2.33" }
+opentelemetry_sdk = { path = "@ROOT@/port/patches/opentelemetry_sdk-0.31.0" }
+
+[patch."https://github.com/helix-editor/nucleo.git"]
+nucleo = { path = "@ROOT@/port/patches/nucleo-0.5.0" }
+
+[patch."https://github.com/microsoft/mxc"]
+mxc-sdk = { path = "@ROOT@/port/patches/mxc-sdk-1.2.0" }

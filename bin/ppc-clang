@@ -1,0 +1,15 @@
+#!/bin/bash
+set -e
+base=$(cd "$(dirname "$0")/.." && pwd)
+args=()
+case "$0" in *++) args=(--driver-mode=g++ -stdlib=libstdc++ -nostdinc++ -isystem "$base/gcc15/c++" -isystem "$base/gcc15/c++/powerpc-apple-darwin9" -isystem "$base/gcc15/c++/backward");; esac
+# cc-rs inherits the build Mac's SDK and minimum version.
+while (( $# )); do
+  case "$1" in
+    -isysroot|-target) shift ;;
+    --target=*|-mmacosx-version-min=*|-isysroot*) ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+exec "$base/build-rustllvm/bin/clang" "${args[@]}" -target powerpc-apple-darwin9 -arch ppc7400 -mmacosx-version-min=10.5 -isysroot "$base/sysroot/MacOSX10.5.sdk" -isystem "$base/fixed"

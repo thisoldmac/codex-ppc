@@ -1,0 +1,18 @@
+#!/bin/bash
+# Unofficial PowerPC build. Keep its libraries and certificate paths private.
+set -eu
+umask 077
+ulimit -c 0
+unset CDPATH
+fail() { echo "codex: $*" >&2; exit 1; }
+[ "$(/usr/bin/sw_vers -productVersion)" = 10.5.8 ] || fail "requires Mac OS X 10.5.8"
+root=$(cd -P "$(/usr/bin/dirname "$0")/../libexec/codex-ppc" && pwd)
+cli="$root/runtime/codex"
+[ -x "$cli" ] && [ -s "$root/roots.pem" ] || fail "incomplete installation"
+export SSL_CERT_FILE="${SSL_CERT_FILE:-$root/roots.pem}"
+export OPENSSL_CONF="${OPENSSL_CONF:-/dev/null}"
+case "${1:-}" in
+    login|logout|--version|-V|--help|-h) exec "$cli" "$@" ;;
+esac
+# Leave project trust, approvals, sandbox selection and -C to the native CLI.
+exec "$cli" --no-daemon -c check_for_update_on_startup=false "$@"

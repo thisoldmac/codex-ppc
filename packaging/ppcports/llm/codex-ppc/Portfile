@@ -1,0 +1,64 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:sts=4
+
+PortSystem          1.0
+
+name                codex-ppc
+version             0.180.0
+revision            5
+categories          llm devel
+platforms           {darwin == 9.*}
+supported_archs     ppc
+license             Apache-2 MPL-2 MIT BSD
+maintainers         nomaintainer
+conflicts           codex
+
+description         Unofficial PowerPC build of the OpenAI Codex CLI
+long_description    ${description} for Mac OS X 10.5.8. This binary preview uses \
+                    cloud inference and Leopard's native sandbox.
+homepage            https://github.com/openai/codex
+master_sites        file://${portpath}/dist/
+distname            ${name}-${version}-ppc.${revision}
+checksums           rmd160  a2fa0b22460209842485ec041a3306a11448f576 \
+                    sha256  71b14923f35f0a186d0b68b7765fbda6ff10bd71680b217f05561cc8163507cf \
+                    size    88972669
+
+depends_lib         port:libgcc \
+                    port:libiconv \
+                    port:openssl3
+depends_run         port:curl-ca-bundle
+
+use_configure       no
+universal_variant   no
+build               {}
+
+pre-fetch {
+    # The compiled Leopard Seatbelt profile permits the default ports tree.
+    set required_prefix [file join /opt local]
+    if {${prefix} ne ${required_prefix} || [exec /usr/bin/sw_vers -productVersion] ne "10.5.8"
+        || ${os.arch} ne "powerpc"} {
+        return -code error "Codex PPC requires PowerPC Mac OS X 10.5.8 with PPCPorts in ${required_prefix}."
+    }
+}
+
+destroot {
+    set root ${destroot}${prefix}/libexec/${name}
+    set docs ${destroot}${prefix}/share/doc/${name}
+    xinstall -d ${root}/runtime ${docs}
+    xinstall -m 0755 ${worksrcpath}/bin/codex ${destroot}${prefix}/bin/codex
+    xinstall -m 0755 ${worksrcpath}/runtime/codex ${root}/runtime/codex
+    foreach {link target} {
+        runtime/ssl.dylib    libexec/openssl3/lib/libssl.3.dylib
+        runtime/crypto.dylib libexec/openssl3/lib/libcrypto.3.dylib
+        runtime/iconv.dylib  lib/libiconv.2.dylib
+        runtime/gcc.dylib    lib/libgcc/libgcc_s.1.dylib
+        roots.pem            share/curl/curl-ca-bundle.crt
+    } {
+        ln -s ${prefix}/${target} ${root}/${link}
+    }
+    xinstall -m 0644 -W ${worksrcpath} LICENSE NOTICE Third-party.txt mpl-sources.tar.gz ${docs}
+    copy ${worksrcpath}/licenses ${docs}/licenses
+}
+
+notes               "Run ${prefix}/bin/codex login --device-auth to sign in."
+
+livecheck.type      none

@@ -1,0 +1,29 @@
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -139,3 +139,7 @@
+ level = "warn"
+ priority = 0
+ check-cfg = ["cfg(rust_nightly)"]
++
++[dependencies.portable-atomic]
++version = "1.13.1"
++features = ["fallback"]
+diff --git a/src/impls/std/sync.rs b/src/impls/std/sync.rs
+--- a/src/impls/std/sync.rs
++++ b/src/impls/std/sync.rs
+@@ -20,12 +20,12 @@
+ use std::sync::atomic::AtomicI8;
+ use std::sync::atomic::AtomicI16;
+ use std::sync::atomic::AtomicI32;
+-use std::sync::atomic::AtomicI64;
++use portable_atomic::AtomicI64;
+ use std::sync::atomic::AtomicIsize;
+ use std::sync::atomic::AtomicU8;
+ use std::sync::atomic::AtomicU16;
+ use std::sync::atomic::AtomicU32;
+-use std::sync::atomic::AtomicU64;
++use portable_atomic::AtomicU64;
+ use std::sync::atomic::AtomicUsize;
+ 
+ use crate::allocative_trait::Allocative;
