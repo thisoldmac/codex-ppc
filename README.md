@@ -33,7 +33,7 @@ Check access with `/status` or change it with `/permissions`.
 
 ## Limitations and known issues
 
-- **Compatibility** — Developed on a Power Mac G5 Quad running Sorbet Leopard. Stock 10.5.8 and G4 compatibility are unverified. Tiger is unsupported.
+- **Compatibility** — Tested on a Power Mac G5 Quad running Sorbet Leopard. Stock 10.5.8 and G4 compatibility are unverified. Tiger is unsupported.
 - **Scrollback** — Earlier output can disappear from Terminal's scrollback. Use Codex's transcript view instead. If Terminal intercepts Page Up, launch with `codex -c 'tui.keymap.global.select_transcript="ctrl-x"'`. Press `Ctrl+X`, navigate with the arrows or `g` and `G`, then press `q` to return.
 - **Color and mouse input** — Leopard's Terminal has a limited palette and may ignore clicks. Use the keyboard to navigate.
 - **Sandbox** — Leopard supports one writable workspace. Sandboxed commands cannot access the network or write hidden files. Keep sensitive files outside the workspace.

@@ -26,6 +26,7 @@ class Packages(unittest.TestCase):
         remote = (self.out / "Portfile").read_text()
         self.assertIn("https://github.com/example/project/releases/download/" + release.TAG + "/", remote)
         self.assertIn("port:libgcc15 ", remote)
+        self.assertIn('${os.version} ne "9.8.0"', remote)
         self.assertNotRegex(remote, r"(?m)^conflicts\s+codex$")
         with tarfile.open(dist) as tar:
             self.assertTrue(all(entry.mtime == release.PORT_MTIME for entry in tar))

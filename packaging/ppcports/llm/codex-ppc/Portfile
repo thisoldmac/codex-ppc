@@ -33,7 +33,7 @@ build               {}
 pre-fetch {
     # The compiled Leopard Seatbelt profile permits the default ports tree.
     set required_prefix [file join /opt local]
-    if {${prefix} ne ${required_prefix} || [exec /usr/bin/sw_vers -productVersion] ne "10.5.8"
+    if {${prefix} ne ${required_prefix} || ${os.version} ne "9.8.0"
         || ${os.arch} ne "powerpc"} {
         return -code error "Codex PPC requires PowerPC Mac OS X 10.5.8 with PPCPorts in ${required_prefix}."
     }
