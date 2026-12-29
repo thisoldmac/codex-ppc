@@ -51,14 +51,10 @@ clean "$cli" exec --help >"$work/help"
 grep 'Usage: codex exec' "$work/help"
 echo 'Blocked /opt startup PASS'
 cd "$source_dir"
-# The patch probe creates a writable workspace beneath this checkout.
-if [[ "$(pwd -P)" != /Users/* ]]; then
-    echo "Run the Leopard tests from a checkout under /Users to allow sandboxed edits." >&2
-    exit 1
-fi
 # Leopard cannot nest Seatbelt profiles. The agent tools use their own sandbox.
-sandbox-exec -p "$profile" /usr/bin/python setup/composer.py "$cli" >"$work/tty" 2>&1 &
-tty_pid=$!
+# Running two CLI processes at once can starve the timed TUI probe on a G4.
+sandbox-exec -p "$profile" /usr/bin/python setup/composer.py "$cli" >"$work/tty" 2>&1 || { tail -10 "$work/tty"; exit 1; }
+grep 'Composer PASS' "$work/tty"
 for name in guard write patch; do
     opts=(--guard)
     case "$name" in
@@ -74,6 +70,4 @@ for name in guard write patch; do
     grep 'matched tool output' "$work/$name" |cut -c1-490
     grep 'Loopback protocol PASS' "$work/$name"
 done
-wait "$tty_pid" || { tail -10 "$work/tty"; exit 1; }
-grep 'Composer PASS' "$work/tty"
 echo 'DMG verification PASS'
