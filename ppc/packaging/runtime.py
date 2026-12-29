@@ -62,7 +62,7 @@ def check_links(folder):
             raise ValueError(f"unexpected dependencies in {name}: {local}")
         if name == "codex" and local != {"@loader_path/" + lib + ".dylib"
                                          for lib in ("ssl", "crypto", "gcc", "iconv")}:
-            raise ValueError("Portfile links need updating")
+            raise ValueError("unexpected CLI library dependencies")
     roots = (folder / "roots.pem").read_bytes()
     if b"BEGIN CERTIFICATE" not in roots or b"PRIVATE KEY" in roots:
         raise ValueError("invalid CA bundle")

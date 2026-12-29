@@ -1,9 +1,7 @@
 """Exercise real archive and installer tooling with inert stand-ins on macOS."""
 from pathlib import Path
 import hashlib
-import subprocess
 import struct
-import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -43,34 +41,28 @@ class Packages(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside constants"):
                 package.binary(path, roots)
 
-    def test_ports(self):
-        release.ports(self.files, self.out, "example/project")
-        dist = self.out / (package.NAME + ".tar.gz")
-        remote = (self.out / "Portfile").read_text()
-        self.assertIn("https://github.com/example/project/releases/download/" + release.TAG + "/", remote)
-        self.assertIn("port:libgcc15 ", remote)
-        # Exercise the generated Tcl guard without requiring a ports installation.
-        guard = remote.split("pre-fetch {", 1)[1].split("\n}", 1)[0]
-        script = """proc check {prefix os.major os.arch} {
-%s
-}
-foreach args {{/opt/local 9 powerpc} {/opt/local 8 powerpc} {/opt/local 10 powerpc}
-              {/opt/local 9 i386} {/usr/local 9 powerpc}} {
-    puts [catch {check {*}$args}]
-}
-""" % guard
-        result = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, check=True)
-        self.assertEqual(result.stdout.splitlines(), ["0", "1", "1", "1", "1"], result.stderr)
-        self.assertNotRegex(remote, r"(?m)^conflicts\s+codex$")
-        with tarfile.open(dist) as tar:
-            self.assertTrue(all(entry.mtime == release.PORT_MTIME for entry in tar))
-        self.assertIn(hashlib.sha256(dist.read_bytes()).hexdigest(), remote)
-        self.assertIn(str(dist.stat().st_size), remote)
-        with tarfile.open(self.out / (package.NAME + "-ppcports.tar")) as tar:
-            self.assertTrue(all(entry.mtime == release.PORT_MTIME for entry in tar))
-            port = package.NAME + "-ppcports/llm/codex-ppc/"
-            self.assertIn(b"file://${portpath}/dist/", tar.extractfile(port + "Portfile").read())
-            self.assertEqual(dist.read_bytes(), tar.extractfile(port + "dist/" + dist.name).read())
+    def test_release_assets(self):
+        def unpack_fixture(_, native):
+            native.mkdir()
+            (native / "codex").write_bytes(b"fixture")
+            (native / "mpl-sources.tar.gz").write_bytes(b"fixture")
+
+        image = f"Codex-PPC-{release.VERSION}.dmg"
+        source = package.NAME + "-patched-source.tar.gz"
+        deps = release.source_bundle.BUNDLE
+        dest = self.work / "release"
+        with (
+            patch("sys.argv", ["release.py", "fixture", str(dest)]),
+            patch.object(release, "unpack", unpack_fixture),
+            patch.object(release.compliance, "check_native"),
+            patch.object(release.source_bundle, "build", lambda cache, roots, out: (out / deps).touch()),
+            patch.object(release, "dmg", lambda files, native, work, out: (out / image).touch()),
+            patch.object(release, "sources", lambda out: (out / source).touch()),
+        ):
+            release.main()
+        self.assertEqual({p.name for p in dest.iterdir()}, {image, source, deps, "SHA256SUMS"})
+        checksums = (dest / "SHA256SUMS").read_text().splitlines()
+        self.assertEqual([line.split()[1] for line in checksums], sorted([image, source, deps]))
 
     def test_dmg_roundtrip(self):
         native = self.work / "native"

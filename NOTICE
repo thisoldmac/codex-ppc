@@ -5,26 +5,19 @@ This project includes code derived from [Ratatui](https://github.com/ratatui/rat
 Copyright (c) 2016-2022 Florian Dehau
 Copyright (c) 2023-2025 The Ratatui Developers
 
-Codex PPC 0.180.0, preview 7
-Unofficial modified build for Mac OS X 10.5.x on PowerPC.
-Changes cover platform APIs, direct tool dispatch, sandboxing, terminal
-rendering, build tooling and packaging. See codex-rs/ and ppc/ for the changes.
-Dependency patches retain their respective upstream licenses. Leopard ABI
-work draws on cmstuberg/rust-darwin-ppc. See licenses/ and Third-party.txt.
-The binary archive includes the MPL-2.0 crate sources in mpl-sources.tar.gz,
+Codex PPC 0.180.0
+Unofficial PowerPC build for Mac OS X 10.5.x. Changes cover platform APIs,
+tool dispatch, sandboxing, terminal rendering, build tools and packaging.
+The Codex PPC contributors license their original work under Apache-2.0.
+Third-party changes retain their upstream licenses.
+
+Leopard ABI work draws on cmstuberg/rust-darwin-ppc. The Rust and LLVM
+PowerPC toolchains are maintained by cmstuberg and upstream contributors.
+
+The installer includes Third-party.txt, supplemental credits, Rust notices,
+two-face syntax and theme credits, and MPL-2.0 sources in mpl-sources.tar.gz,
 including the modified nucleo crate.
 
-Original contributions by the Codex PPC contributors are licensed under
-Apache-2.0. Changes to third-party components retain their upstream terms.
-Modified files retain their port notices. Compare the Rust workspace
-with the upstream branch for the exact changes. The Rust and LLVM PowerPC toolchains
-are maintained separately by cmstuberg and their upstream contributors.
-
-Third-party.txt contains Cargo declarations and grouped license texts.
-The licenses directory contains the inventory, supplementary attributions,
-Rust standard library notices and two-face syntax and theme credits.
-The standalone installer places all of these under its licenses directory.
-
 MacPorts LegacySupport includes Apple Public Source License 2.0 code.
-Source for this component accompanies the release in the dependency
-sources archive. See licenses/APSL-2.0.txt and licenses/LegacySupport.txt.
+The dependency source archive includes the matching source. See
+APSL-2.0.txt and LegacySupport.txt in the bundled licenses.

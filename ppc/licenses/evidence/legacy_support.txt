@@ -1,16 +1,16 @@
 Preview 8 | legacy-support 1.5.2_0 | Darwin 9 ppc | no variants
-PPCPorts archive SHA-256
+Original package archive SHA-256
 2792c88554ebc3ed15ba299ac08361aa1422c31491e10068e78b8d5366c917aa
 
 The final link command names libMacportsLegacySupport.a. The installed
-archive and the member in the PPCPorts package both hash to
+archive and the member in the original package both hash to
 755f477edde6f68a6dff650686173d588c0ec3316024532c74543a64a089c422.
 The package's +PORTFILE matches macports-ports/devel/legacy-support at
 46d857595d3bc1e60ae34e0812cae6feb3f3fdb9. +STATE lists no patches.
 The release subport checksum matches legacy-1.5.2.tar.gz. No downstream
 edits to this component were identified.
 
-Treat the static component as including APSL 2.0 code in both distributions.
+Treat the static component as including APSL 2.0 code in the CLI.
 Preserve MIT, BSD and Apple notices, the APSL text and the source pointer
 in the launcher and documentation. Supply the full tagged tree with the
 release under its original terms. APSL sections 2 and 4 apply to the

@@ -1,5 +1,4 @@
-"""Assemble a PowerPC Ports distfile from a stripped, relocated CLI."""
-import argparse
+"""Prepare the standalone installer payload."""
 import gzip
 import hashlib
 import io
@@ -98,26 +97,3 @@ def payload(cli, mpl):
     files["Third-party.txt"] = inventory, 0o644
     files["mpl-sources.tar.gz"] = mpl, 0o644
     return files
-
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("cli", type=Path)
-    parser.add_argument("out", type=Path)
-    parser.add_argument("--port", type=Path, default=ROOT / "port")
-    parser.add_argument("--preview-root", type=Path, action="append")
-    args = parser.parse_args()
-    inventory = (ROOT / "standalone/licenses/Third-party.txt").read_bytes()
-    files = payload(binary(args.cli, args.preview_root), mpl_sources(args.port, inventory))
-    args.out.mkdir(parents=True, exist_ok=True)
-    dest = args.out / (NAME + ".tar.gz")
-    with dest.open("wb") as f:
-        archive(f, {NAME + "/" + k: v for k, v in files.items()})
-    for algo in ("ripemd160", "sha256"):
-        with dest.open("rb") as f:
-            print(algo, hashlib.file_digest(f, algo).hexdigest())
-    print("size", dest.stat().st_size)
-
-
-if __name__ == "__main__":
-    main()

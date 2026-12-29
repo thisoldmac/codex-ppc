@@ -1,48 +1,31 @@
 # Redistribution
 
-Original port work is Apache-2.0. Upstream Codex retains its LICENSE and
-NOTICE. Changes to third-party crates retain their upstream licenses.
-The modified crates are in ppc/crates/ and the ported workspace is in codex-rs/.
+Codex and the original PowerPC changes are licensed under Apache 2.0.
+Modified dependencies retain their upstream licenses.
 
-## Both packages
+Keep the patched source and dependency source archives freely available
+alongside each DMG. Preserve older releases and their sources.
 
-- Third-party.txt groups notices for the normal PowerPC Cargo graph.
-  dependencies.json records declared licenses, selected alternatives and
-  locked sources. This inventory includes transitive and procedural macro
-  dependencies. It is not a list of every object linked into the executable.
-- Two-face.txt covers embedded bat syntax and theme data from two-face 0.5.1
-  at 61d1e8d42cfe3c80e5f3d1bc9a71a4a59ee9ebee. Supplement.txt credits the
-  remaining components. See rust/COPYRIGHT-library.html for the upstream
-  Rust 1.100.1 library inventory and rust-port/ for the PowerPC port terms.
-- The 12 MPL crate trees, including patched nucleo, are in mpl-sources.tar.gz.
-  PPCPorts installs these in share/doc/codex-ppc and the DMG installs them
-  in /usr/local/libexec/codex-ppc/licenses.
-- The CLI statically links MacPorts LegacySupport. Its Apple Public Source
-  License 2.0 files are available in legacy-1.5.2.tar.gz inside the dependency
-  sources archive. Keep this source available alongside both downloads.
-  The static archive matched the original PPCPorts package.
+## Included with the installer
 
-## Standalone DMG
+- `Third-party.txt` groups Cargo dependency notices. `dependencies.json` records
+  licenses, selected alternatives and locked sources, including build-time macros.
+- `Two-face.txt` credits the embedded syntax and theme data from two-face 0.5.1.
+  `Supplement.txt` covers other components. The Rust notices cover the 1.100.1
+  standard library and PowerPC toolchain changes.
+- `mpl-sources.tar.gz` contains all 12 MPL crate trees, including patched nucleo.
 
-Distribute the versioned dependency-sources.tar with the DMG at no charge.
-It contains upstream source archives, MacPorts and PowerPC Ports recipes,
-patches, and the scripts for library relocation and packaging. Use the
-matching recipes and variants from the link host. No Apple SDK is included.
-The PPCPorts installer obtains its libraries and CA bundle through the ports
-tree and does not redistribute the DMG copies.
+## Dependency sources
 
-For the CA bundle, extract certdata.txt from the Mozilla archive, restore
-its modification time from the PEM header in UTC, and run the matching curl
-scripts/mk-ca-bundle.pl with -n roots.pem. Packaging verifies the original
-certdata digest and reproduces the PEM byte for byte.
+The CLI statically links LegacySupport. Its Apple Public Source License 2.0
+files are in `legacy-1.5.2.tar.gz` inside the dependency source archive.
 
-## Preview 8
+The archive also contains upstream sources, recipes, patches and library
+relocation scripts. Supply your own Apple SDK to rebuild. Preview 8 used
+legacy-support 1.5.2, libgcc15 15.2.0 and libiconv 1.19, all revision zero
+for Darwin 9 PowerPC without variants. See the [component reviews](licenses/evidence/).
 
-Use the MacPorts recipes for legacy-support 1.5.2 and libgcc15 15.2.0
-and the PowerPC Ports recipe for libiconv 1.19. All three were revision
-zero for Darwin 9 PowerPC without variants. The original package recipes
-and recorded patch lists were checked on the linker host. See
-ppc/licenses/evidence/ in the patched-source archive for the findings.
-
-Keep the dependency archive available alongside the binaries and observe
-any longer obligations under the enclosed licenses.
+To reproduce the CA bundle, extract Mozilla's `certdata.txt`, restore its
+modification time from the PEM header in UTC and run the matching curl
+`scripts/mk-ca-bundle.pl -n roots.pem`. Packaging checks the source digest
+and compares the resulting PEM byte for byte.

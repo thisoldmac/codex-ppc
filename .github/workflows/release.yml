@@ -68,9 +68,9 @@ jobs:
           [[ "$ASSET_ID" =~ ^[0-9]+$ ]] || exit 1
           gh api -H 'Accept: application/octet-stream' \
             "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET_ID" > "$RUNNER_TEMP/runtime.tar.gz"
-      - name: Build and verify both packages
+      - name: Build and verify the DMG and source archives
         run: |
-          python3 packaging/release.py "$RUNNER_TEMP/runtime.tar.gz" assets --repository "$GITHUB_REPOSITORY"
+          python3 packaging/release.py "$RUNNER_TEMP/runtime.tar.gz" assets
       - name: Require native source evidence and redistribution review
         if: inputs.draft == true
         run: python3 packaging/compliance.py --draft
@@ -86,6 +86,6 @@ jobs:
           version="${BASH_REMATCH[1]}"
           gh release create "v$version" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
             --target "$GITHUB_SHA" --title "Codex PPC $version" \
-            --notes "Unofficial unsigned PowerPC preview for Mac OS X 10.5.x. Choose the standalone DMG or the PPCPorts archive. The patched-source archive includes the expanded Codex tree and modified crates. Library sources and build recipes are in the dependency-sources archive." \
-            "${images[0]}" "codex-ppc-$version.tar.gz" "codex-ppc-$version-ppcports.tar" \
-            "codex-ppc-$version-patched-source.tar.gz" "codex-ppc-$version-dependency-sources.tar" Portfile SHA256SUMS
+            --notes "Unofficial PowerPC build for Mac OS X 10.5.x. Open the DMG and run the unsigned installer. The source archives include the patched CLI, library sources and build recipes." \
+            "${images[0]}" "codex-ppc-$version-patched-source.tar.gz" \
+            "codex-ppc-$version-dependency-sources.tar" SHA256SUMS

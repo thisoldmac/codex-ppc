@@ -1,5 +1,5 @@
 Preview 8 | libgcc15 15.2.0_0 | Darwin 9 ppc | no variants
-PPCPorts archive SHA-256
+Original package archive SHA-256
 6e2c24825173ca0e5c5e920efce39de76dd4937dec0dbbd27d16d8bf02e38d7b
 
 The package +PORTFILE matches recipes/macports-ports/lang/gcc15/Portfile.
@@ -24,6 +24,5 @@ The final GCC 15 link takes native objects. No incompatible GCC plugin
 or processing of GCC intermediate representations was identified.
 
 Keep GPLv3, the exception, GCC source, both patches, the recipe and
-relocation instructions available with the DMG. The PPCPorts distfile
-uses the system's installed port. This review relies on package provenance,
-not a from-source reproduction of the PPCPorts compiler.
+relocation instructions available with the DMG. The review relied on the
+original binary package records. We did not rebuild the compiler.
