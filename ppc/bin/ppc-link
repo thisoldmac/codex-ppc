@@ -4,8 +4,11 @@ import gzip, os, shlex, sys, subprocess, tempfile, shutil
 from pathlib import Path
 from compact import LinkInputs
 base=Path(__file__).resolve().parents[1]
-ssh=shlex.split(os.environ['G5_SSH'])
-guard='test "$(/usr/bin/uname -r | /usr/bin/cut -d. -f1)" = 9 && cd "$HOME/Lab/codex-ppc" && '
+ssh=['ssh', '-o', 'BatchMode=yes', os.environ['PPC_LINK_HOST']]
+link_dir=os.environ.get('PPC_LINK_DIR')
+if not link_dir:
+    sys.exit('set PPC_LINK_DIR to the remote build directory')
+guard='test "$(/usr/bin/uname -r | /usr/bin/cut -d. -f1)" = 9 && cd -- '+shlex.quote(link_dir)+' && '
 def remote(cmd, **kwargs):
     return subprocess.run(ssh+[guard+cmd],check=True,**kwargs)
 args=[]
@@ -68,7 +71,7 @@ with subprocess.Popen(['/usr/bin/tar','-czf','-','objects','link.sh','inputs'],c
     remote('cd '+stage+' && tar -xzf -',stdin=proc.stdout)
     if proc.wait():sys.exit('archive transfer failed')
 remote('cd '+stage+' && bash link.sh')
-# The debug executable compresses well over the G5's SSH connection.
+# The debug executable compresses well over SSH.
 with subprocess.Popen(ssh+[guard+'gzip -1c '+stage+'/product'], stdout=subprocess.PIPE) as proc:
     with gzip.GzipFile(fileobj=proc.stdout,mode='rb') as src, out.open('wb') as f:
         shutil.copyfileobj(src,f,1024*1024)
@@ -80,4 +83,4 @@ with out.open('rb') as f:
 remote('cd '+stage+' && test -s product && rm -rf inputs')
 shutil.rmtree(files)
 (base/'logs'/('last-cli' if cli else 'last-probe')).write_text(stage+'\n')
-print('G5 linked',stage,file=sys.stderr)
+print('PowerPC linked',stage,file=sys.stderr)

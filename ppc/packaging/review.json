@@ -24,7 +24,7 @@
     "packaging/dmg/licenses/libiconv.txt": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
     "packaging/dmg/licenses/zlib.txt": "5ba0fa00469b780503932c2967d34b857a15ba2354f4f86d6c747bc6646acb65",
     "packaging/runtime.sha256": "3230b1b0852342ed6d9a7f09bc520c90ebbf02462eff078c1d9fcb9296a9033a",
-    "packaging/source.sha256": "edbfd0891ea87a26027db6735b83e4bd1e27453dcfcbf18e41176d698ea529e7",
+    "packaging/source.sha256": "40976c6af457c5e74dec3bb268e2535ea42e051d02545c6e712f865250670edf",
     "packaging/sources.json": "fdbcf8de027741943d76fd2b24df7c02182ba9c998906eef66f76024dbb7d063",
     "standalone/licenses/Third-party.txt": "30d7c78d4635d3d23b29a79a61aea9a0604c475a8b6a1543ecfec460aad566c0"
   },

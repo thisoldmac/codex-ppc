@@ -1,10 +1,10 @@
 #!/bin/bash
-# Run on the Leopard linker host. Keep the original product for debugging.
+# Run from the remote build directory on Leopard. Keep the original product for debugging.
 set -eu
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 [[ "$(/usr/bin/uname -r)" == 9.* ]]
 [[ "$1" =~ ^link-[a-z0-9_]+$ ]] || exit 1
-cd "$HOME/Lab/codex-ppc/$1"
+cd "$1"
 test ! -e codex
 strip -u -r -o codex product
 install_name_tool \

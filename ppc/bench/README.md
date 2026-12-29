@@ -51,7 +51,7 @@ python3 bench/compare.py dmg.txt ports.txt
 
 ## Experimental builds
 
-From the [prepared cross-build tree](../BUILD.md), with G5_SSH configured,
+From the [prepared cross-build tree](../BUILD.md), with `PPC_LINK_HOST` and `PPC_LINK_DIR` configured,
 run `bash bench/build.sh VARIANT`. All variants use opt-level s, eight
 codegen units, no LTO and a Leopard certificate display adapter.
 
@@ -63,8 +63,8 @@ codegen units, no LTO and a Leopard certificate display adapter.
   The same draw satisfies pending stream requests and resets the 33 ms
   background interval.
 
-Use the tag from `target/bench/logs/VARIANT` with `packaging/dmg/runtime.sh`
-on Leopard. Put the stripped runtime under a separate prefix alongside the
+Use the tag from `target/bench/logs/VARIANT` with the DMG runtime command
+in the build guide. Put the stripped runtime under a separate prefix alongside the
 same launcher and roots as the baseline. Keep experiments separate from
 release inputs. A successful replay does not qualify stack depth for all workloads.
 

@@ -8,12 +8,12 @@ Open the DMG and run `Codex PPC.pkg`. This unsigned preview installs `/usr/local
 
 ```sh
 codex login --device-auth
-mkdir -p ~/Lab/my-project
-cd ~/Lab/my-project
+mkdir -p ~/my-project
+cd ~/my-project
 codex
 ```
 
-Complete sign-in in a browser. Use a dedicated project directory with a simple ASCII path.
+Browser sign-in requires modern SSL/TLS support. We recommend PowerFox on Leopard. Use a dedicated project directory with a simple ASCII path.
 
 ## Permissions
 

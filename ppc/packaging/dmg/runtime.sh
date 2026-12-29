@@ -1,13 +1,14 @@
 #!/bin/bash
-# Run on Leopard with the link tag as the only parameter.
+# Run from the remote build directory on Leopard with the link tag.
 set -eu
 umask 022
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 [[ "$(/usr/bin/uname -r)" == 9.* ]]
 [[ "$1" =~ ^link-[a-z0-9_]+$ ]] || exit 1
-exe=$HOME/Lab/codex-ppc/$1/product
+exe="$PWD/$1/product"
 test -x "$exe"
-cd "$HOME/Lab/CodexDMG"
+mkdir -p dmg
+cd dmg
 mkdir "$1"
 cd "$1"
 copylib() {

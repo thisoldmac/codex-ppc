@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eu
-cd "$HOME/Lab/codex-ppc/leopard"
+cd "$(dirname "$0")"
 [[ "$(/usr/bin/uname -r)" == 9.* ]]
 [ "$(df -k . | tail -1 | awk '{print $4}')" -gt 100000000 ]
 check() {

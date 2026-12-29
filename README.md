@@ -24,8 +24,8 @@ Run `codex login --device-auth` and finish signing in through a browser. Sign-in
 Start Codex in a dedicated project directory with a simple ASCII path.
 
 ```sh
-mkdir -p ~/Lab/my-project
-cd ~/Lab/my-project
+mkdir -p ~/my-project
+cd ~/my-project
 codex
 ```
 
@@ -44,7 +44,7 @@ Both leave your login and history in `~/.codex`.
 
 The [Rust workspace](codex-rs/) includes the Leopard changes. [ppc/](ppc/) contains the [build instructions](ppc/BUILD.md), modified crates, native adapters and packaging. The `upstream` branch tracks pristine Codex releases.
 
-The G5 performs the final link. [GitHub Actions](.github/workflows/release.yml) tests packaging on pushes and pull requests. A manual run builds both installers from the same checksum-pinned executable and can create a draft release.
+[GitHub Actions](.github/workflows/release.yml) tests packaging on pushes and pull requests. A manual run builds both installers from the same checksum-pinned executable and can create a draft release.
 
 [Apache 2.0](LICENSE) · [Notices](NOTICE) · [Dependency licenses](ppc/standalone/licenses/Third-party.txt)
 

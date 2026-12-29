@@ -14,20 +14,29 @@ Use a fresh extraction in a simple path without spaces. Use Python 3.12, Git, CM
 
 ## Build
 
-On a 10.5.x PowerPC host with Xcode 3, GCC 15, LegacySupport, OpenSSL 3 and libiconv from PPCPorts, create `~/Lab/codex-ppc`. Copy `leopard/` there and copy `port/vendor2/tree-sitter-0.25.10/include` to `vendor2/tree-sitter-0.25.10/include` beneath it. Run `bash ~/Lab/codex-ppc/leopard/build.sh`.
+The linker host needs PowerPC Leopard 10.5.x, Xcode 3 and PPCPorts with GCC 15, LegacySupport, OpenSSL 3 and libiconv. Configure an SSH alias for that host and verify the host key and noninteractive login first.
 
-On the build Mac, set G5_SSH to a working noninteractive SSH command with a verified host key and the destination as its last argument. Use a local SSH alias. Preview 6 selects the interactive profile from [bench](bench/README.md), including the Leopard certificate display adapter and both timing patches. The compiler sends objects to the link host and retrieves the linked product.
+On the build Mac, replace `leopard` with your SSH alias. Choose a remote build directory relative to the SSH account's home or use an absolute path. Use a simple path without spaces or shell metacharacters.
 
 ```sh
-export G5_SSH='ssh -o BatchMode=yes leopard'
+export PPC_LINK_HOST=leopard
+export PPC_LINK_DIR=codex-ppc
+ssh -o BatchMode=yes "$PPC_LINK_HOST" "mkdir -p '$PPC_LINK_DIR'"
+COPYFILE_DISABLE=1 tar -cf - leopard -C port vendor2/tree-sitter-0.25.10/include |
+  ssh -o BatchMode=yes "$PPC_LINK_HOST" "cd '$PPC_LINK_DIR' && tar -xf - && bash leopard/build.sh"
+```
+
+Run the cross-build in the same shell. The compiler sends objects to the linker host and retrieves the executable.
+
+```sh
 sh rust-port/scripts/build-llvm-for-rustc.sh "$PWD/llvm-project" "$PWD/llvm"
 bash build-clang.sh
 bash build-host.sh
 bash build-std.sh
 bash standalone/build.sh
 tag=$(cat logs/last-cli)
-$G5_SSH "bash -s -- $tag" < standalone/strip.sh
-$G5_SSH "cat Lab/codex-ppc/$tag/codex" > stage/codex
+ssh -o BatchMode=yes "$PPC_LINK_HOST" "cd '$PPC_LINK_DIR' && bash -s -- '$tag'" < standalone/strip.sh
+ssh -o BatchMode=yes "$PPC_LINK_HOST" "cat '$PPC_LINK_DIR/$tag/codex'" > stage/codex
 python3 packaging/package.py stage/codex packaging/ppcports/llm/codex-ppc/dist
 ```
 
@@ -39,13 +48,19 @@ Preview 6 uses compiler path remapping. The measured candidate retained 14 tree-
 
 Run `python3 standalone/test_launcher.py` and `port -D "$PWD/packaging/ppcports/llm/codex-ppc" lint --nitpick`. On Leopard, install the port and run `bash standalone/check-port.sh` from a writable source extraction in your home directory. It uses a disposable home and a loopback provider to exercise the composer, read-only commands, compilation and patching.
 
-After dependency changes, source `env.sh` in Bash. From `../codex-rs` run `cargo tree --offline --locked -p codex-cli --target powerpc-apple-darwin -e normal --prefix none --format '{p}|{l}' > "$G5_BASE/standalone/tree"`. Run `python3 standalone/notice.py` from `ppc/`. Review supplemental notices and the MPL source inventory before redistribution.
+After dependency changes, source `env.sh` in Bash. From `../codex-rs` run `cargo tree --offline --locked -p codex-cli --target powerpc-apple-darwin -e normal --prefix none --format '{p}|{l}' > "$PPC_BASE/standalone/tree"`. Run `python3 standalone/notice.py` from `ppc/`. Review supplemental notices and the MPL source inventory before redistribution.
 
 ## GitHub Actions
 
 Pushes and pull requests run launcher tests, build and unpack fixture packages, check input rejection and test the checked-in scheduler and release source archive on macOS. No pull request runs on the link host.
 
-For a dual release, use the product from the native link above. Run `packaging/dmg/runtime.sh` on Leopard with the link tag after creating `~/Lab/CodexDMG`. Transfer only the resulting codex executable and seven dylibs to a clean runtime directory on the build Mac. Obtain the matching curl-ca-bundle.crt from PPCPorts. Check the versions and texts in `packaging/dmg/licenses`.
+For a dual release, use the product from the native link above. Prepare the runtime on Leopard from the same shell on the build Mac.
+
+```sh
+ssh -o BatchMode=yes "$PPC_LINK_HOST" "cd '$PPC_LINK_DIR' && bash -s -- '$tag'" < packaging/dmg/runtime.sh
+```
+
+Transfer only the codex executable and seven dylibs from the remote `$PPC_LINK_DIR/dmg/$tag` to a clean runtime directory on the build Mac. Obtain the matching curl-ca-bundle.crt from PPCPorts. Check the versions and texts in `packaging/dmg/licenses`.
 
 ```sh
 python3 packaging/runtime.py /path/to/runtime /path/to/curl-ca-bundle.crt runtime.tar.gz
@@ -80,7 +95,7 @@ Use `--source-cache /path/to/cache` to reuse verified inputs. The extra
 dependency-sources.tar is mandatory alongside the other assets. See
 [LICENSING.md](LICENSING.md) before distributing the preview.
 
-On the Leopard link host, run `bash packaging/g5-provenance.sh` and keep
+On the Leopard link host, run `bash packaging/linker-provenance.sh` and keep
 the output private. Compare the installed ports, library hashes, recipes,
 variants and patches with the original build. An upgraded machine may
 require rebuilding from known inputs. Review source availability and the

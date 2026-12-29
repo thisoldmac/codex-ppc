@@ -17,6 +17,11 @@ class PatchedSource(unittest.TestCase):
             with tarfile.open(sources(Path(tmp))) as tar:
                 names = set(tar.getnames())
                 self.assertEqual(len(names), len(tar.getmembers()))
+                linker = tar.getmember(f"{PREFIX}/ppc/bin/ppc-link")
+                self.assertTrue(linker.mode & 0o111)
+                for name in ("env.sh", "bootstrap.toml.in", "bench/build.sh"):
+                    script = tar.extractfile(f"{PREFIX}/ppc/{name}").read()
+                    self.assertIn(b"bin/ppc-link", script, name)
                 tree = f"{PREFIX}/codex-rs"
                 for path in ("cli/src/main.rs", "sandboxing/src/seatbelt_leopard.rs",
                              "Cargo.lock", "Cargo.toml"):

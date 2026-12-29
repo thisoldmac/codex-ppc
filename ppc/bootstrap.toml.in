@@ -22,7 +22,7 @@ llvm-bitcode-linker = false
 [target.aarch64-apple-darwin]
 llvm-config = "@ROOT@/llvm/bin/llvm-config"
 [target.powerpc-apple-darwin]
-linker = "@ROOT@/bin/g5-link"
+linker = "@ROOT@/bin/ppc-link"
 cc = "@ROOT@/bin/ppc-clang"
 cxx = "@ROOT@/bin/ppc-clang++"
 ar = "@ROOT@/llvm/bin/llvm-ar"
