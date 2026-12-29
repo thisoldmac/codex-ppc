@@ -1,4 +1,4 @@
-Codex PPC 0.180.0-ppc.7
+Codex PPC 0.180.0-ppc.8
 Unofficial PowerPC build for Mac OS X 10.5.x. See NOTICE for changes.
 
 This installer bundles the following libraries with relocated install

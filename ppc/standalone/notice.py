@@ -18,7 +18,7 @@ for line in (here/'tree').read_text().splitlines():
             text=f.read_text(errors='replace').strip()
             if text and '\x00' not in text:texts[text].add(key)
         break
-s='Codex PPC 0.180.0-ppc.7\nUnofficial, modified PowerPC port.\n\nCargo target dependency inventory (declared licenses) and available top-level notices.\n\n'
+s='Codex PPC 0.180.0-ppc.8\nUnofficial, modified PowerPC port.\n\nCargo target dependency inventory (declared licenses) and available top-level notices.\n\n'
 for key in sorted(listed):
     s+=key+'   '+listed[key]+'\n'
 for text,packages in sorted(texts.items(), key=lambda p:(sorted(p[1]),p[0])):

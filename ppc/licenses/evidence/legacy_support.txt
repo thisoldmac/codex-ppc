@@ -1,4 +1,4 @@
-Preview 7 | legacy-support 1.5.2_0 | Darwin 9 ppc | no variants
+Preview 8 | legacy-support 1.5.2_0 | Darwin 9 ppc | no variants
 PPCPorts archive SHA-256
 2792c88554ebc3ed15ba299ac08361aa1422c31491e10068e78b8d5366c917aa
 

@@ -1,4 +1,4 @@
-Preview 7 | engineering redistribution review | 2026-12-29 UTC
+Preview 8 | engineering redistribution review | 2026-12-29 UTC
 
 Release the unsigned DMG and PPCPorts package with the corresponding
 patched source, dependency sources, license notices and checksums.
@@ -21,9 +21,9 @@ legacy_support.txt. The compiler analysis and assumptions are in libgcc.txt.
 This is a technical review of the pinned release inputs. It does not
 certify all upstream build environments or constitute legal advice.
 
-Local browser-login fix following Preview 7
+Browser login changes since Preview 7
 The linker provenance and every runtime member except the CLI match
-the published build. The patch adds local copies of webbrowser 1.2.4
+the Preview 7 release. The patch adds local copies of webbrowser 1.2.4
 and tiny_http 0.12.0 under the existing Apache-2.0 selection. Their
 source changes are confined to the browser backend and TCP connection
 handling. Both upstream license texts are retained in each crate and

@@ -1,13 +1,12 @@
-# Codex PPC Preview 7
+# Codex PPC Preview 8
 
 Unofficial PowerPC port of [OpenAI Codex CLI](https://github.com/openai/codex) 0.180.0 for Mac OS X 10.5.x. Runs locally with cloud inference. No PPCPorts or second Mac required.
 
 ## Install
 
-Open the DMG and run `Codex PPC.pkg`. This unsigned preview installs `/usr/local/bin/codex`.
+Open the DMG and run `Codex PPC.pkg`. This unsigned preview installs `/usr/local/bin/codex`. Choose Sign in with ChatGPT on first launch or run `codex login --device-auth` to sign in on another device.
 
 ```sh
-codex login --device-auth
 mkdir -p ~/my-project
 cd ~/my-project
 codex

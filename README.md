@@ -6,12 +6,12 @@ Unofficial 32-bit PowerPC port of [OpenAI Codex CLI](https://github.com/openai/c
 
 Choose one installer.
 
-**[Download the Preview 7 DMG](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.7/Codex-PPC-0.180.0-ppc.7.dmg)** — Open the disk image and run `Codex PPC.pkg`. The unsigned installer includes the runtime libraries and CA bundle. It installs `/usr/local/bin/codex`.
+**[Download the Preview 8 DMG](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.8/Codex-PPC-0.180.0-ppc.8.dmg)** — Open the disk image and run `Codex PPC.pkg`. The unsigned installer includes the runtime libraries and CA bundle. It installs `/usr/local/bin/codex`.
 
-**[PPCPorts](https://github.com/macos-powerpc/powerpc-ports)** — Requires PPCPorts in `/opt/local`. Extract [the Preview 7 archive](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.7/codex-ppc-0.180.0-ppc.7-ppcports.tar) in `/Users/Shared`, then run
+**[PPCPorts](https://github.com/macos-powerpc/powerpc-ports)** — Requires PPCPorts in `/opt/local`. Extract [the Preview 8 archive](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.8/codex-ppc-0.180.0-ppc.8-ppcports.tar) in `/Users/Shared`, then run
 
 ```sh
-cd /Users/Shared/codex-ppc-0.180.0-ppc.7-ppcports
+cd /Users/Shared/codex-ppc-0.180.0-ppc.8-ppcports
 sudo /opt/local/bin/port -D "$PWD/llm/codex-ppc" install
 ```
 
@@ -19,7 +19,7 @@ This installs `/opt/local/bin/codex`. Use `which codex` to check which copy your
 
 ## First run
 
-Run `codex login --device-auth` and finish signing in through a browser. Sign-in requires modern SSL/TLS support. We recommend PowerFox on Leopard.
+On first launch, choose **Sign in with ChatGPT**. To sign in on another device, use `codex login --device-auth`. Sign-in requires modern SSL/TLS support. We recommend PowerFox on Leopard.
 
 Start Codex in a dedicated project directory with a simple ASCII path.
 

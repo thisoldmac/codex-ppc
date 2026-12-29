@@ -36,7 +36,7 @@ its modification time from the PEM header in UTC, and run the matching curl
 scripts/mk-ca-bundle.pl with -n roots.pem. Packaging verifies the original
 certdata digest and reproduces the PEM byte for byte.
 
-## Preview 7
+## Preview 8
 
 Use the MacPorts recipes for legacy-support 1.5.2 and libgcc15 15.2.0
 and the PowerPC Ports recipe for libiconv 1.19. All three were revision

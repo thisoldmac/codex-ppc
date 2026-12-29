@@ -1,4 +1,4 @@
-Preview 7 | libiconv 1.19_0 | Darwin 9 ppc | no variants
+Preview 8 | libiconv 1.19_0 | Darwin 9 ppc | no variants
 PPCPorts archive SHA-256
 281f2a9cbaa93ce9871d2af1c66014dfedb2151f3e2ff3fe22ef4846c8b2bf93
 

@@ -1,4 +1,4 @@
-Preview 7 | libgcc15 15.2.0_0 | Darwin 9 ppc | no variants
+Preview 8 | libgcc15 15.2.0_0 | Darwin 9 ppc | no variants
 PPCPorts archive SHA-256
 6e2c24825173ca0e5c5e920efce39de76dd4937dec0dbbd27d16d8bf02e38d7b
 

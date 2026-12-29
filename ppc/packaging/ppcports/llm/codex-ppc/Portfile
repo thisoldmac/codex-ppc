@@ -4,7 +4,7 @@ PortSystem          1.0
 
 name                codex-ppc
 version             0.180.0
-revision            7
+revision            8
 categories          llm devel
 platforms           {darwin == 9.*}
 supported_archs     ppc
@@ -17,9 +17,9 @@ long_description    ${description} for Mac OS X 10.5.x. This binary preview uses
 homepage            https://github.com/openai/codex
 master_sites        file://${portpath}/dist/
 distname            ${name}-${version}-ppc.${revision}
-checksums           rmd160  5994c9fa8b086ad5fc96937bd8b09c07c51789af \
-                    sha256  f1986dfc3183372b16e32517982efc1ea08c712ea0441ed1ba495615ed2799d6 \
-                    size    72944657
+checksums           rmd160  cf0fb8967eba6e65e494605cfb8fc82be174a27a \
+                    sha256  78cf8732612a41e49b35981024143fae87165532df7eb0ee986f4204273fba83 \
+                    size    72944663
 
 depends_lib         port:libgcc15 \
                     port:libiconv \
@@ -58,6 +58,6 @@ destroot {
     copy ${worksrcpath}/licenses ${docs}/licenses
 }
 
-notes               "Run ${prefix}/bin/codex login --device-auth to sign in."
+notes               "Run codex and select Sign in with ChatGPT, or use codex login --device-auth."
 
 livecheck.type      none

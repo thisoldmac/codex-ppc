@@ -1,4 +1,4 @@
-Codex PPC 0.180.0-ppc.7
+Codex PPC 0.180.0-ppc.8
 Unofficial, modified PowerPC port.
 
 Cargo target dependency inventory (declared licenses) and available top-level notices.

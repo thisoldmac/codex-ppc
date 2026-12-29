@@ -8,7 +8,7 @@ import struct
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "codex-ppc-0.180.0-ppc.7"
+NAME = "codex-ppc-0.180.0-ppc.8"
 PREVIEW = "c57568505c70c338661043be94d35425d7ee08041e56eb8626fb314b1f873208"
 NORMALIZED = "5d5be088d6131e52e0cf65a32e9b13a91e7d7bcb959326291861e9c89ab9de3c"
 
