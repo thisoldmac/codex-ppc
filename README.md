@@ -10,7 +10,10 @@ Tested on a PowerBook G4 and Power Mac G5 Quad running Sorbet Leopard. Typing an
 
 Use a project folder inside your home directory with a simple ASCII path. Leopard’s sandbox needs this for editing files.
 
-In Terminal, run `codex` from that folder and choose **Sign in with ChatGPT**. Browser sign-in requires modern SSL/TLS. We recommend PowerFox on Leopard. To sign in on another device, run `codex login --device-auth`.
+In Terminal, run `codex` from your project folder. On first launch, choose how to sign in.
+
+- **Sign in with ChatGPT** opens your Mac’s default browser. It needs modern SSL/TLS support. We recommend PowerFox on Leopard.
+- **Sign in with Device Code** shows a link and a one-time code. Open the link on another device and enter the code.
 
 ## Using Codex
 
