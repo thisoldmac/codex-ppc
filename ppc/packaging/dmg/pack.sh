@@ -22,7 +22,12 @@ cat >"$pkg/PackageInfo" <<XML
   <bundle-version/>
 </pkg-info>
 XML
-pkgutil --flatten "$pkg" "$image/Codex PPC.pkg"
+if [[ -n "${4:-}" ]]; then
+    pkgutil --flatten "$pkg" "$work/unsigned.pkg"
+    productsign --timestamp --sign "$4" "$work/unsigned.pkg" "$image/Codex PPC.pkg"
+else
+    pkgutil --flatten "$pkg" "$image/Codex PPC.pkg"
+fi
 pkgutil --payload-files "$image/Codex PPC.pkg" | LC_ALL=C sort >"$work/contents"
 cut -f1 "$work/files" | LC_ALL=C sort | diff -u - "$work/contents"
 python3 readme_rtf.py >"$image/Read Me.rtf"

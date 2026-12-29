@@ -1,5 +1,7 @@
 """Build the standalone DMG and corresponding source archives."""
 import argparse
+import os
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import shutil
 import subprocess
@@ -18,7 +20,19 @@ def run(*cmd, **kwargs):
     subprocess.run(cmd, check=True, **kwargs)
 
 
-def dmg(files, native, work, out):
+def verify_signature(pkg):
+    result = subprocess.check_output(["pkgutil", "--check-signature", pkg],
+                                     env=dict(os.environ, LC_ALL="C"), text=True)
+    if "1. Developer ID Installer:" not in result or "Signed with a trusted timestamp" not in result:
+        raise ValueError("expected timestamped Developer ID Installer signature")
+
+
+def verify_image(image, pin):
+    if sha256(image) != pin.read_text().strip():
+        raise ValueError("signed DMG digest mismatch")
+
+
+def dmg(files, native, work, out, *, sign=None, signed_image=None):
     prefix = work / "prefix"
     root = prefix / "libexec/codex-ppc"
     for name, (data, mode) in files.items():
@@ -40,13 +54,25 @@ def dmg(files, native, work, out):
         if path.is_dir():
             path.chmod(0o755)
     name = "Codex-PPC-" + VERSION
-    run("bash", DMG / "pack.sh", work, name, VERSION.replace("-ppc.", "."))
+    version = VERSION.replace("-ppc.", ".")
     image = work / (name + ".dmg")
+    if signed_image is not None:
+        shutil.copyfile(signed_image, image)
+        verify_image(image, DMG / "signed.sha256")
+    else:
+        run("bash", DMG / "pack.sh", work, name, version, sign or "")
     mount = work / "mount"
     mount.mkdir()
     run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, image)
     try:
-        run("pkgutil", "--expand", mount / "Codex PPC.pkg", work / "expanded")
+        pkg = mount / "Codex PPC.pkg"
+        if sign is not None or signed_image is not None:
+            verify_signature(pkg)
+        run("pkgutil", "--expand", pkg, work / "expanded")
+        info = ET.parse(work / "expanded/PackageInfo").getroot()
+        if (info.get("version"), info.get("identifier"), info.get("install-location")) != (
+                version, "org.codexppc.preview", "/usr/local"):
+            raise ValueError("unexpected package version, identifier or install location")
         if not (mount / "Read Me.rtf").stat().st_size:
             raise ValueError("empty installer guide")
     finally:
@@ -73,8 +99,13 @@ def main():
     parser.add_argument("runtime", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--source-cache", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sign", metavar="IDENTITY", help="sign with a local Developer ID Installer identity")
+    mode.add_argument("--signed-image", type=Path, help="verify and reuse the pinned signed DMG")
     args = parser.parse_args()
     review, mpl = compliance.source_checks()
+    if args.sign is not None or args.signed_image is not None:
+        compliance.draft_checks(review)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         native = work / "native"
@@ -85,7 +116,7 @@ def main():
         out.mkdir()
         compliance.check_payload(files, review)
         source_bundle.build(args.source_cache or work / "cache", native / "roots.pem", out)
-        dmg(files, native, work, out)
+        dmg(files, native, work, out, sign=args.sign, signed_image=args.signed_image)
         sources(out)
         sums = "".join(f"{sha256(p)}  {p.name}\n" for p in sorted(out.iterdir()))
         (out / "SHA256SUMS").write_text(sums)

@@ -56,13 +56,29 @@ class Packages(unittest.TestCase):
             patch.object(release, "unpack", unpack_fixture),
             patch.object(release.compliance, "check_native"),
             patch.object(release.source_bundle, "build", lambda cache, roots, out: (out / deps).touch()),
-            patch.object(release, "dmg", lambda files, native, work, out: (out / image).touch()),
+            patch.object(release, "dmg", lambda files, native, work, out, **kwargs: (out / image).touch()),
             patch.object(release, "sources", lambda out: (out / source).touch()),
         ):
             release.main()
         self.assertEqual({p.name for p in dest.iterdir()}, {image, source, deps, "SHA256SUMS"})
         checksums = (dest / "SHA256SUMS").read_text().splitlines()
         self.assertEqual([line.split()[1] for line in checksums], sorted([image, source, deps]))
+
+    def test_signing_requires_installer_and_timestamp(self):
+        for text in ("", "1. Developer ID Installer: Example", "Signed with a trusted timestamp"):
+            with self.subTest(text=text), patch.object(release.subprocess, "check_output", return_value=text):
+                with self.assertRaisesRegex(ValueError, "timestamped"):
+                    release.verify_signature("fixture.pkg")
+
+    def test_reject_changed_signed_image(self):
+        image = self.work / "candidate.dmg"
+        image.write_bytes(b"original")
+        pin = self.work / "pin"
+        pin.write_text(runtime.sha256(image))
+        release.verify_image(image, pin)
+        image.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "signed DMG digest mismatch"):
+            release.verify_image(image, pin)
 
     def test_dmg_roundtrip(self):
         native = self.work / "native"

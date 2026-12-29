@@ -1,10 +1,10 @@
-# Codex PPC Preview 8
+# Codex PPC 0.180.0-ppc.9
 
 Unofficial 32-bit port of OpenAI Codex CLI 0.180.0 for PowerPC Macs running Mac OS X 10.5.x Leopard. Inference runs in the cloud.
 
 ## Install
 
-Run `Codex PPC.pkg`. The installer is unsigned.
+Run `Codex PPC.pkg`.
 
 In Terminal, run `codex` from your project directory and choose Sign in with ChatGPT. Browser sign-in requires modern SSL/TLS. We recommend PowerFox on Leopard. To sign in on another device, run `codex login --device-auth`.
 

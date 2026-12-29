@@ -2,9 +2,11 @@
 
 Unofficial 32-bit port of [OpenAI Codex CLI](https://github.com/openai/codex) 0.180.0 for PowerPC Macs running Mac OS X 10.5.x Leopard. Inference runs in the cloud.
 
+Tested on a PowerBook G4 and Power Mac G5 Quad running Sorbet Leopard. Typing and streaming can lag on a G4.
+
 ## Install
 
-[Download the Preview 8 DMG](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.8/Codex-PPC-0.180.0-ppc.8.dmg) and run `Codex PPC.pkg`. The installer is unsigned.
+[Download Codex PPC for Leopard](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.9/Codex-PPC-0.180.0-ppc.9.dmg) and run `Codex PPC.pkg`. The installer is signed with Apple Developer ID. No developer tools are required.
 
 In Terminal, run `codex` from your project directory and choose **Sign in with ChatGPT**. Browser sign-in requires modern SSL/TLS. We recommend PowerFox on Leopard. To sign in on another device, run `codex login --device-auth`.
 

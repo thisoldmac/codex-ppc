@@ -16,14 +16,14 @@
       "sources": "949916370f03f52861135f6b06599620fc2bd39c41d022431805b59387144314"
     },
     "redistribution": {
-      "report_sha256": "9c5b215ffcb0c8f6cc9fccd3fbd67afbe47b1d1c141d96ca0a5ebb3c6288efe6",
+      "report_sha256": "c44599f2bad34dcca2f57f491fb73e3ab47f43890c793e5ba5e2a5b73fda0772",
       "runtime": "9bde3489d034c7d9e1654b9f0e477b1d3f852f0aa9beeb4427229680618aa759",
       "sources": "949916370f03f52861135f6b06599620fc2bd39c41d022431805b59387144314"
     }
   },
   "files": {
     "LICENSE": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc",
-    "LICENSING.md": "3a136530435e8917a378f5261d3dd5462f49a35f420257d2751c5c5c58c2b39a",
+    "LICENSING.md": "c101213afb9ef50a94c7a35a4d972fc78df2aa2247c1475aa81dbdaa0fd649be",
     "NOTICE": "b2b9c2a4495faf72c581199fd9b20079fa2bc65e1865ad593be5a94ba685fb1e",
     "licenses/APSL-2.0.txt": "2d0c12edaaf8d31fec6796fef99291b12e833b6bef28100975120a53d209e06d",
     "licenses/LegacySupport.txt": "3ecd107aecd216b18674ea79a2392734baa345ea0fe2609332d7e63e60af3ad5",
@@ -41,7 +41,7 @@
     "packaging/dmg/licenses/GCC.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
     "packaging/dmg/licenses/Mozilla.txt": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
     "packaging/dmg/licenses/OpenSSL.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
-    "packaging/dmg/licenses/Port.txt": "bcbb212edd92c8dcb8b04ee003c0980ca0e64d1d3650718732f67647780f9313",
+    "packaging/dmg/licenses/Port.txt": "398787a3d9d5f07730a5e165578ed172abbb4633c0e11037e7973b33f8d680de",
     "packaging/dmg/licenses/libiconv.txt": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
     "packaging/dmg/licenses/zlib.txt": "5ba0fa00469b780503932c2967d34b857a15ba2354f4f86d6c747bc6646acb65",
     "packaging/runtime.sha256": "e2d4c8173d41f27f846643ea49e133ee7cc8ea53249712b65a7219b46fb272a7",
@@ -61,5 +61,5 @@
     "ssl.dylib": "e4f0f0db2556ab9b7a8f6f8d6f3524f8dd4cfed57b369e621bfffbbec63ada66",
     "z.dylib": "fe19c74c34073da6bd2cfb787093b2d060b39a87ecb85480afd9ca3a9f3db3ff"
   },
-  "version": "codex-ppc-0.180.0-ppc.8"
+  "version": "codex-ppc-0.180.0-ppc.9"
 }

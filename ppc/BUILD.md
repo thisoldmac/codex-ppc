@@ -62,15 +62,21 @@ before building from a clean checkout.
 ```sh
 python3 standalone/test_launcher.py
 python3 packaging/compliance.py --draft
-python3 packaging/release.py stage/runtime.tar.gz stage/assets
+python3 packaging/release.py stage/runtime.tar.gz stage/assets --sign "$identity"
 ```
 
 ## Release
 
-For GitHub Actions, attach `runtime.tar.gz` to a private staging draft.
-Run **Leopard packages** on the default branch with the asset ID. Restrict
-the `leopard-release` environment to trusted reviewers. Select **Also create
-a draft GitHub release** to retain the DMG, both source archives and checksums.
+Set `identity` to the Developer ID Installer name in your login keychain
+before packaging. Omitting `--sign` makes an unsigned test image.
+
+After hardware testing, record the signed DMG's SHA-256 in
+`packaging/dmg/signed.sha256` and commit it with the release notes.
+Keep the signing key on the Mac. Attach the reviewed runtime archive and
+tested DMG to a private staging draft. Run **Leopard packages** on the
+default branch with both numeric asset IDs. Restrict `leopard-release`
+to trusted reviewers. Select **Also create a draft GitHub release** to
+retain the verified image, both source archives and checksums.
 
 Verify `SHA256SUMS`. On Leopard, set `image` to the absolute DMG path and run
 `bash packaging/dmg/check-leopard.sh "$image"` from a writable checkout.

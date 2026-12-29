@@ -21,7 +21,7 @@ The CLI statically links LegacySupport. Its Apple Public Source License 2.0
 files are in `legacy-1.5.2.tar.gz` inside the dependency source archive.
 
 The archive also contains upstream sources, recipes, patches and library
-relocation scripts. Supply your own Apple SDK to rebuild. Preview 8 used
+relocation scripts. Supply your own Apple SDK to rebuild. This release uses
 legacy-support 1.5.2, libgcc15 15.2.0 and libiconv 1.19, all revision zero
 for Darwin 9 PowerPC without variants. See the [component reviews](licenses/evidence/).
 

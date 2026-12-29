@@ -9,6 +9,10 @@ on:
         description: Numeric asset ID of the reviewed runtime.tar.gz on the staging draft
         required: true
         type: string
+      signed_image_asset:
+        description: Numeric asset ID of the tested signed DMG on the staging draft
+        required: true
+        type: string
       draft:
         description: Also create a draft GitHub release
         type: boolean
@@ -62,15 +66,18 @@ jobs:
           python-version: '3.12'
       - name: Fetch pinned native inputs
         env:
+          IMAGE_ID: ${{ inputs.signed_image_asset }}
           ASSET_ID: ${{ inputs.runtime_asset }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$ASSET_ID" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$ASSET_ID" =~ ^[0-9]+$ && "$IMAGE_ID" =~ ^[0-9]+$ ]] || exit 1
           gh api -H 'Accept: application/octet-stream' \
             "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET_ID" > "$RUNNER_TEMP/runtime.tar.gz"
-      - name: Build and verify the DMG and source archives
+          gh api -H 'Accept: application/octet-stream' \
+            "repos/$GITHUB_REPOSITORY/releases/assets/$IMAGE_ID" > "$RUNNER_TEMP/signed.dmg"
+      - name: Verify signed DMG and build source archives
         run: |
-          python3 packaging/release.py "$RUNNER_TEMP/runtime.tar.gz" assets
+          python3 packaging/release.py "$RUNNER_TEMP/runtime.tar.gz" assets --signed-image "$RUNNER_TEMP/signed.dmg"
       - name: Require native source evidence and redistribution review
         if: inputs.draft == true
         run: python3 packaging/compliance.py --draft
@@ -84,8 +91,8 @@ jobs:
           images=(Codex-PPC-*.dmg)
           [[ ${#images[@]} == 1 && ${images[0]} =~ ^Codex-PPC-([0-9]+\.[0-9]+\.[0-9]+-ppc\.[0-9]+)\.dmg$ ]]
           version="${BASH_REMATCH[1]}"
-          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --draft --prerelease \
+          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --draft \
             --target "$GITHUB_SHA" --title "Codex PPC $version" \
-            --notes "Unofficial PowerPC build for Mac OS X 10.5.x. Open the DMG and run the unsigned installer. The source archives include the patched CLI, library sources and build recipes." \
+            --notes-file ../packaging/release-notes.md \
             "${images[0]}" "codex-ppc-$version-patched-source.tar.gz" \
             "codex-ppc-$version-dependency-sources.tar" SHA256SUMS
