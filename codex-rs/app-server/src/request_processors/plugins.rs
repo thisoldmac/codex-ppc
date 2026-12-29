@@ -614,6 +614,17 @@ impl PluginRequestProcessor {
         let include_global_remote = context.remote_plugins_enabled() && !explicit_marketplace_kinds;
         let use_remote_global_catalog =
             include_global_remote && auth_mode.is_some_and(DomainAuthMode::uses_codex_backend);
+        // Only the main /plugins list needs the local catalog. Mentions,
+        // installed-plugin discovery and remote sections do not.
+        #[cfg(all(target_os = "macos", target_arch = "powerpc"))]
+        if include_local && !use_remote_global_catalog {
+            plugins_manager
+                .prepare_curated_repo_for_browse(
+                    &context.global_config,
+                    self.effective_plugins_changed_callback(),
+                )
+                .await;
+        }
         let remote_plugin_service_config =
             remote_plugin_service_config(&self.thread_manager, &config)?;
         let remote_catalog_cache_mode = if force_refetch {

@@ -1,4 +1,4 @@
-"""Run with /usr/bin/python run.py /absolute/path/to/codex [turns] [--typing] [--paced]."""
+"""Run with /usr/bin/python run.py /absolute/path/to/codex [turns] [--typing] [--paced] [--plugins]."""
 import binascii
 import errno
 import fcntl
@@ -21,7 +21,7 @@ CONFIG = '''model_provider="bench"
 model="gpt-6.3-astra"
 check_for_update_on_startup=false
 web_search="disabled"
-features.plugins=false
+features.plugins=%s
 [analytics]
 enabled=false
 [model_providers.bench]
@@ -35,6 +35,10 @@ stream_max_retries=0
 trust_level="trusted"
 '''
 CONTROL = re.compile(r'\033(?:\[[0-?]*[ -/]*[@-~]|\][^\007\033]*(?:\007|\033\\))')
+
+
+def profile(port, work, plugins=False):
+    return CONFIG % (str(plugins).lower(), port, work)
 
 
 def report(*fields):
@@ -97,7 +101,7 @@ class Terminal:
                 raise RuntimeError('unexpected EOF')
 
 
-def measure(pid, term, server, marker, turns, start, keys):
+def measure(pid, term, server, marker, turns, start, keys, plugins):
     ready = term.wait('shortcuts')
     paced = server.interval_ms > Replay.interval_ms
     term.drain(8 if paced else 4)
@@ -105,8 +109,9 @@ def measure(pid, term, server, marker, turns, start, keys):
     idle = term.size
     term.drain(2)
     last_cpu = sample(pid)[2]
-    report('ready_ms=%d rss_kib=%d vsz_kib=%d idle_2s_cpu_ms=%d idle_bytes=%d interval_ms=%d plugins=off' %
-           (1000*(ready-start), rss, vsz, round(1000*(last_cpu-cpu)), term.size-idle, server.interval_ms))
+    report('ready_ms=%d rss_kib=%d vsz_kib=%d idle_2s_cpu_ms=%d idle_bytes=%d interval_ms=%d plugins=%s' %
+           (1000*(ready-start), rss, vsz, round(1000*(last_cpu-cpu)), term.size-idle,
+            server.interval_ms, 'on' if plugins else 'off'))
     for number in range(1, turns+1):
         typed = time.time()
         prompt = marker + ("x%03d" % number)
@@ -142,11 +147,11 @@ def measure(pid, term, server, marker, turns, start, keys):
         last_cpu = cpu
 
 
-def run(exe, turns, home, server, keys):
+def run(exe, turns, home, server, keys, plugins=False, probe=measure):
     work = home + '/project'
     os.mkdir(work)
     config = open(home + '/config.toml', 'w')
-    config.write(CONFIG % (server.server_address[1], work))
+    config.write(profile(server.server_address[1], work, plugins))
     config.close()
     marker = PROMPT + binascii.hexlify(os.urandom(4)).decode('ascii')
     start = time.time()
@@ -165,7 +170,7 @@ def run(exe, turns, home, server, keys):
     reaped = False
     try:
         server.start(marker)
-        measure(pid, term, server, marker, turns, start, keys)
+        probe(pid, term, server, marker, turns, start, keys, plugins)
         term.send('/quit')
         term.drain(1)
         term.send('\r')
@@ -195,6 +200,8 @@ if __name__ == '__main__':
     parser = OptionParser(usage='%prog /absolute/path/to/codex [turns] [options]')
     parser.add_option('--typing', action='store_true', help='type four keys per turn')
     parser.add_option('--paced', action='store_true', help='allow more time on slower Macs')
+    parser.add_option('--plugins', action='store_true', default=False,
+                      help='enable plugins (may download the catalog)')
     options, args = parser.parse_args()
     if len(args) not in (1, 2):
         parser.error('expected a launcher and optional turn count')
@@ -207,7 +214,7 @@ if __name__ == '__main__':
         server.interval_ms = 80
     home = tempfile.mkdtemp(prefix='codex-bench-', dir='/tmp')
     try:
-        run(os.path.abspath(args[0]), turns, os.path.realpath(home), server, keys)
+        run(os.path.abspath(args[0]), turns, os.path.realpath(home), server, keys, options.plugins)
     finally:
         if hasattr(server, 'worker'):
             server.stop()

@@ -1035,16 +1035,48 @@ impl PluginsManager {
         config: &PluginsConfigInput,
         on_effective_plugins_changed: Option<EffectivePluginsChangedCallback>,
     ) {
-        if config.plugins_enabled
-            && !self.remote_global_catalog_active(config)
-            && MarketplacePolicy::from_requirements(config.config_layer_stack.requirements())
-                .validate_git_source(OPENAI_PLUGINS_GIT_URL, /*ref_name*/ None)
-                .is_ok()
+        // Both startup and account changes pass here. On Leopard the fallback
+        // archive can occupy an entire core even while the terminal is idle.
+        if !cfg!(all(target_os = "macos", target_arch = "powerpc"))
+            && self.curated_repo_sync_allowed(config)
         {
             self.start_curated_repo_sync(
                 config.http_client_factory.clone(),
                 on_effective_plugins_changed,
+                None,
             );
+        }
+    }
+
+    fn curated_repo_sync_allowed(&self, config: &PluginsConfigInput) -> bool {
+        config.plugins_enabled
+            && !self.remote_global_catalog_active(config)
+            && MarketplacePolicy::from_requirements(config.config_layer_stack.requirements())
+                .validate_git_source(OPENAI_PLUGINS_GIT_URL, /*ref_name*/ None)
+                .is_ok()
+    }
+
+    /// Populate a cold catalog before returning the first list. A cached
+    /// catalog can be displayed immediately while its refresh runs.
+    #[cfg(all(target_os = "macos", target_arch = "powerpc"))]
+    pub async fn prepare_curated_repo_for_browse(
+        self: &Arc<Self>,
+        config: &PluginsConfigInput,
+        on_effective_plugins_changed: EffectivePluginsChangedCallback,
+    ) {
+        if !self.curated_repo_sync_allowed(config) {
+            return;
+        }
+        let cached = crate::startup_sync::has_local_curated_plugins_snapshot(&self.codex_home);
+        let (done, completion) = tokio::sync::oneshot::channel();
+        self.start_curated_repo_sync(
+            config.http_client_factory.clone(),
+            Some(on_effective_plugins_changed),
+            Some(done),
+        );
+        if !cached {
+            // Failure still allows listing installed and local plugins.
+            let _ = completion.await;
         }
     }
 
@@ -3750,6 +3782,7 @@ impl PluginsManager {
         self: &Arc<Self>,
         http_client_factory: HttpClientFactory,
         on_effective_plugins_changed: Option<EffectivePluginsChangedCallback>,
+        completion: Option<tokio::sync::oneshot::Sender<()>>,
     ) {
         if CURATED_REPO_SYNC_STARTED.swap(true, Ordering::SeqCst) {
             return;
@@ -3761,6 +3794,7 @@ impl PluginsManager {
         if let Err(err) = std::thread::Builder::new()
             .name("plugins-curated-repo-sync".to_string())
             .spawn(move || {
+                let _completion = completion;
                 match sync_openai_plugins_repo(codex_home.as_path(), http_client_factory) {
                     Ok(curated_plugin_version) => {
                         let configured_curated_plugin_ids =

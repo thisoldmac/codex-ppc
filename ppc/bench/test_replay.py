@@ -6,13 +6,15 @@ import unittest
 import tomllib
 
 from replay import Handler, Replay, events
-from run import CONFIG, Terminal
+from run import Terminal, profile
 from compare import comparable, parse, summarize
 
 
 class ReplayTests(unittest.TestCase):
     def test_replay_skips_catalog_download(self):
-        config = tomllib.loads(CONFIG % (12345, '/tmp/project'))
+        config = tomllib.loads(profile(12345, '/tmp/project'))
+        enabled = tomllib.loads(profile(12345, '/tmp/project', plugins=True))
+        self.assertIs(enabled['features']['plugins'], True)
         self.assertIs(config['features']['plugins'], False)
         self.assertEqual(config['model_providers']['bench']['base_url'],
                          'http://127.0.0.1:12345/v1')

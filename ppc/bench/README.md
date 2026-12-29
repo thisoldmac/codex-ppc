@@ -26,6 +26,12 @@ On a G4, use `--typing --paced` to space deltas 80 ms apart and allow
 eight seconds for startup and two seconds between turns. The shorter
 stream can finish before all four keys arrive.
 
+Use `--plugins` to include normal plugin activity. To test deferred downloads,
+run `/usr/bin/python bench/check_catalog.py /usr/local/bin/codex` with internet
+access. It checks that a fresh profile stays idle without starting a catalog
+sync, then opens `/plugins` twice and checks the downloaded snapshot.
+Both options can contact the public plugin service.
+
 Compare complete runs on the build Mac. Use matching turn counts, input
 patterns, pacing and plugin settings. Older logs used the default plugin
 settings and must be compared separately.
