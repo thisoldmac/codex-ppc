@@ -1,0 +1,22 @@
+Preview 7 | engineering redistribution review | 2026-12-29 UTC
+
+Release the unsigned DMG and PPCPorts package with the corresponding
+patched source, dependency sources, license notices and checksums.
+Keep the sources freely downloadable alongside the binaries. Preserve
+the release and sources when a newer preview replaces it.
+
+The three component reports use the original binary packages' +PORTFILE
+and +STATE records. The installation registry contains snapshot wrappers.
+All seven relocated PowerPC dylibs were reproduced from the link host
+and compared byte for byte. The trust store is regenerated during
+packaging and the 12 MPL source trees are checked against the inventory.
+
+Xcode Tools license EA0482 section 2A permits software development on
+Apple-branded computers. The build uses Apple hardware. Do not distribute
+the developer tools, SDK, system frameworks, sysroot or stubs. Apple
+system libraries are resolved on the user's system. LegacySupport's
+covered source is distributed separately under the APSL as described in
+legacy_support.txt. The compiler analysis and assumptions are in libgcc.txt.
+
+This is a technical review of the pinned release inputs. It does not
+certify all upstream build environments or constitute legal advice.

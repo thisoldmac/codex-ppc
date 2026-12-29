@@ -1,0 +1,16 @@
+Preview 7 | libiconv 1.19_0 | Darwin 9 ppc | no variants
+PPCPorts archive SHA-256
+281f2a9cbaa93ce9871d2af1c66014dfedb2151f3e2ff3fe22ef4846c8b2bf93
+
++PORTFILE matches recipes/powerpc-ports/textproc/libiconv/Portfile.
+Use that recipe and its patch-src-Makefile.in-darwin.diff and
+patch-utf8mac.diff, both recorded in +STATE. The packaged and installed
+libiconv.2.dylib both hash to
+a7e29d010fe7613385a78c576b19a6484cc8a408a08511bb0e43f2e04f231b80.
+Replaying install-name relocation reproduced the review.json hash.
+
+The DMG uses an independently replaceable shared library under LGPL
+2.1 or later. It includes the LGPL text and permits personal modification
+and reverse engineering for debugging modifications. Supply the matching
+libiconv-1.19.tar.gz, patches, recipe and relocation script alongside it.
+The PPCPorts installation uses the installed port's library.

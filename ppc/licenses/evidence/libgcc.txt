@@ -1,0 +1,29 @@
+Preview 7 | libgcc15 15.2.0_0 | Darwin 9 ppc | no variants
+PPCPorts archive SHA-256
+6e2c24825173ca0e5c5e920efce39de76dd4937dec0dbbd27d16d8bf02e38d7b
+
+The package +PORTFILE matches recipes/macports-ports/lang/gcc15/Portfile.
++STATE lists patch-darwin-gcc-15.2.0.diff and
+patch-gcc10-disable-macports-cctools-as-changes.diff. Both are included.
+The three libgcc_s.1, libgcc_s.1.1 and libgcc_ehs.1.1 dylibs match the
+installed files. Repeating runtime.sh relocation and extracting the PPC
+slices reproduced the three review.json hashes exactly.
+
+Review basis for treating the CLI as independent under GCC Runtime
+Library Exception 3.1 (GCC 15.2.0 COPYING.RUNTIME)
+https://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html
+
+The CLI links the runtime through -lgcc_s.1 for unwinding. The Darwin
+unwinder sources including unwind-dw2.c and config/unwind-dw2-fde-darwin.c
+carry the exception. Rust/LLVM and Clang generate target code independently
+of GCC. The Leopard adapters use Apple GCC 4.0.1 build 5493. For the
+exception analysis we rely on the GPL v2-or-later grant allowing GPL v3
+or later for that compiler. See the driver notice at
+https://github.com/apple-oss-distributions/gcc/blob/gcc-5493/gcc/gcc.c
+The final GCC 15 link takes native objects. No incompatible GCC plugin
+or processing of GCC intermediate representations was identified.
+
+Keep GPLv3, the exception, GCC source, both patches, the recipe and
+relocation instructions available with the DMG. The PPCPorts distfile
+uses the system's installed port. This review relies on package provenance,
+not a from-source reproduction of the PPCPorts compiler.

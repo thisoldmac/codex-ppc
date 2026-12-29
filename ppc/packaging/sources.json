@@ -24,8 +24,8 @@
     "url": "https://raw.githubusercontent.com/macports/macports-ports/966dd0e329bcdc781d13f8cc60cb83dd3c8ea493/LICENSE"
   },
   "recipes/macports-ports/devel/legacy-support/Portfile": {
-    "sha256": "c037040130cbe1aaf27b540703b0aa1e6779ef734664ec0b6d6129390c57e57b",
-    "url": "https://raw.githubusercontent.com/macports/macports-ports/613b484127c4fea0b5e8e01657c706b946a7e4e9/devel/legacy-support/Portfile"
+    "sha256": "8c0641215433fadefd3c406409535c6f50c657095bb21d234f9f8c02d98c915a",
+    "url": "https://raw.githubusercontent.com/macports/macports-ports/46d857595d3bc1e60ae34e0812cae6feb3f3fdb9/devel/legacy-support/Portfile"
   },
   "recipes/macports-ports/lang/gcc15/Portfile": {
     "sha256": "5a7c73a5c15f1e26810e0adee0514236b05949efe67b12d6bf70fd3c37c4c280",

@@ -20,8 +20,7 @@ The modified crates are in ppc/crates/ and the ported workspace is in codex-rs/.
 - The CLI statically links MacPorts LegacySupport. Its Apple Public Source
   License 2.0 files are available in legacy-1.5.2.tar.gz inside the dependency
   sources archive. Keep this source available alongside both downloads.
-  All 55 local headers matched tag v1.5.2. The linked archive still needs
-  confirmation from the native link host.
+  The static archive matched the original PPCPorts package.
 
 ## Standalone DMG
 
@@ -37,12 +36,13 @@ its modification time from the PEM header in UTC, and run the matching curl
 scripts/mk-ca-bundle.pl with -n roots.pem. Packaging verifies the original
 certdata digest and reproduces the PEM byte for byte.
 
-## Preview status
+## Preview 7
 
-The GNU and LegacySupport inputs are candidates until checked against the
-link host. Do not publish based on version numbers alone. Reconcile port
-revisions, variants, patches, build instructions, and static archive origin.
-Review the GCC exception, applicable Apple terms and any local modifications
-before approving redistribution. Keep the dependency archive available for
-as long as these binaries are distributed and observe any longer obligations
-under the enclosed licenses.
+Use the MacPorts recipes for legacy-support 1.5.2 and libgcc15 15.2.0
+and the PowerPC Ports recipe for libiconv 1.19. All three were revision
+zero for Darwin 9 PowerPC without variants. The original package recipes
+and recorded patch lists were checked on the linker host. See
+ppc/licenses/evidence/ in the patched-source archive for the findings.
+
+Keep the dependency archive available alongside the binaries and observe
+any longer obligations under the enclosed licenses.

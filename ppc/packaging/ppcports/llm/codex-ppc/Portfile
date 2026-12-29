@@ -17,9 +17,9 @@ long_description    ${description} for Mac OS X 10.5.x. This binary preview uses
 homepage            https://github.com/openai/codex
 master_sites        file://${portpath}/dist/
 distname            ${name}-${version}-ppc.${revision}
-checksums           rmd160  9409476254c1d65c2043e3adb93ace8a5e4e9466 \
-                    sha256  7740335289dd9d41ca88f1d899f35fae3eb94d1600efc6560dfdd60f1c921e06 \
-                    size    72955396
+checksums           rmd160  a26f373fd6877591ca03e6e0db9efe20418b0c0f \
+                    sha256  38d0635219109d3d9a8e33ffedf196ceda049ac1d84d0eab0ac2c8e2d495bc63 \
+                    size    72955296
 
 depends_lib         port:libgcc15 \
                     port:libiconv \

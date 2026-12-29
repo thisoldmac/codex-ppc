@@ -16,4 +16,4 @@ The corresponding license texts are in this directory. Modification for
 personal use and reverse engineering to debug library modifications are
 permitted. See the dependency sources archive alongside the installer
 for library sources, build recipes, relocation scripts and CA inputs.
-See LICENSING.md there for evidence still required for this preview.
+See LICENSING.md in that archive for the matching recipes.
