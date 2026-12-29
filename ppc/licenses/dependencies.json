@@ -7401,6 +7401,7 @@
     "version": "0.12.0",
     "declared": "MIT OR Apache-2.0",
     "selected": "Apache-2.0",
+    "path": "crates/tiny_http-0.12.0",
     "source": "crates.io",
     "sha256": "389915df6413a2e74fb181895f933386023c71110878cd0825588928e64cdc82"
   },

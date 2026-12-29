@@ -706,6 +706,7 @@ inherits = "test"
 opt-level = 0
 
 [patch.crates-io]
+tiny_http = { path = "../ppc/crates/tiny_http-0.12.0" }
 webbrowser = { path = "../ppc/crates/webbrowser-1.2.4" }
 # Uncomment to debug local changes.
 # ratatui = { path = "../../ratatui" }

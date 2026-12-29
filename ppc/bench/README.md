@@ -84,5 +84,8 @@ reverse the timing patches in temporary copies.
 From a Leopard desktop session, run
 `/usr/bin/python bench/check_browser_login.py /usr/local/bin/codex`.
 The probe selects ChatGPT in an empty profile, waits for the default browser
-to load a loopback page, then cancels and checks that the sign-in menu returns.
-It leaves a test tab open. It does not sign in or test TLS.
+to load a loopback page, checks the HTTP callback listener, then cancels
+and checks that the sign-in menu returns.
+It leaves a test tab open. It does not sign in or test TLS. Over SSH,
+`--listener-only` skips the browser delivery assertion. Codex still attempts
+to launch the browser.
