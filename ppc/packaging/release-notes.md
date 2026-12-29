@@ -2,7 +2,7 @@ Codex CLI 0.180.0 for PowerPC Macs running Mac OS X 10.5.x Leopard. This unoffic
 
 Download the DMG and run `Codex PPC.pkg`. The installer is signed with Apple Developer ID and includes the runtime libraries. It upgrades earlier previews in place.
 
-Run `codex` in your project directory. Choose **Sign in with ChatGPT** or run `codex login --device-auth` to use another device. We recommend PowerFox for browser sign-in on Leopard.
+Run `codex` in a project folder under your home directory. Use a simple ASCII path for sandboxed edits. Choose **Sign in with ChatGPT** or run `codex login --device-auth` to use another device. We recommend PowerFox for browser sign-in on Leopard.
 
 Tested on a PowerBook G4 and a Power Mac G5 Quad running Sorbet Leopard. Typing and streaming can lag on a G4. This release uses the same CLI binary as Preview 8.
 

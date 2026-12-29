@@ -6,6 +6,11 @@ export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 [[ "$(/usr/bin/uname -r)" == 9.* ]]
 source_dir=$(cd "$(dirname "$0")/../../standalone" && pwd)
 cd "$source_dir"
+# The patch probe creates a writable workspace beneath this checkout.
+if [[ "$(pwd -P)" != /Users/* ]]; then
+    echo "Run the Leopard tests from a checkout under /Users to allow sandboxed edits." >&2
+    exit 1
+fi
 dmg="$1"
 work=$(mktemp -d "$PWD/verify.XXXXXXXX")
 echo "$work"
@@ -46,6 +51,11 @@ clean "$cli" exec --help >"$work/help"
 grep 'Usage: codex exec' "$work/help"
 echo 'Blocked /opt startup PASS'
 cd "$source_dir"
+# The patch probe creates a writable workspace beneath this checkout.
+if [[ "$(pwd -P)" != /Users/* ]]; then
+    echo "Run the Leopard tests from a checkout under /Users to allow sandboxed edits." >&2
+    exit 1
+fi
 # Leopard cannot nest Seatbelt profiles. The agent tools use their own sandbox.
 sandbox-exec -p "$profile" /usr/bin/python setup/composer.py "$cli" >"$work/tty" 2>&1 &
 tty_pid=$!

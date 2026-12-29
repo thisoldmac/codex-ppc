@@ -8,7 +8,9 @@ Tested on a PowerBook G4 and Power Mac G5 Quad running Sorbet Leopard. Typing an
 
 [Download Codex PPC for Leopard](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.9/Codex-PPC-0.180.0-ppc.9.dmg) and run `Codex PPC.pkg`. The installer is signed with Apple Developer ID. No developer tools are required.
 
-In Terminal, run `codex` from your project directory and choose **Sign in with ChatGPT**. Browser sign-in requires modern SSL/TLS. We recommend PowerFox on Leopard. To sign in on another device, run `codex login --device-auth`.
+Use a project folder inside your home directory with a simple ASCII path. Leopard’s sandbox needs this for editing files.
+
+In Terminal, run `codex` from that folder and choose **Sign in with ChatGPT**. Browser sign-in requires modern SSL/TLS. We recommend PowerFox on Leopard. To sign in on another device, run `codex login --device-auth`.
 
 ## Using Codex
 
