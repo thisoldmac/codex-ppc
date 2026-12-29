@@ -78,3 +78,11 @@ Run `python3 bench/test_frames.py` with host Cargo in the prepared tree
 to test both frame intervals with a paused clock. CI runs the same tests with crates.io dependencies.
 The release uses the checked-in source. Only the older comparison builds
 reverse the timing patches in temporary copies.
+
+## Browser sign-in
+
+From a Leopard desktop session, run
+`/usr/bin/python bench/check_browser_login.py /usr/local/bin/codex`.
+The probe selects ChatGPT in an empty profile, waits for the default browser
+to load a loopback page, then cancels and checks that the sign-in menu returns.
+It leaves a test tab open. It does not sign in or test TLS.
