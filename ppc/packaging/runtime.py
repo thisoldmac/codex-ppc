@@ -88,7 +88,7 @@ def main():
     parser.add_argument("runtime", type=Path, help="thin PPC files with relocated load commands")
     parser.add_argument("roots", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--preview-root", type=Path)
+    parser.add_argument("--preview-root", type=Path, action="append")
     parser.add_argument("--port", type=Path, default=ROOT / "port")
     args = parser.parse_args()
     inventory = (ROOT / "standalone/licenses/Third-party.txt").read_bytes()

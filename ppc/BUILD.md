@@ -42,7 +42,7 @@ python3 packaging/package.py stage/codex packaging/ppcports/llm/codex-ppc/dist
 
 Check the load commands and refresh all three Portfile checksums for a new build. The CLI needs four loader-relative libraries. The Portfile links these and the CA bundle to PPCPorts files. The sandbox assumes the default prefix.
 
-Preview 6 uses compiler path remapping. The measured candidate retained 14 tree-sitter and test-client paths. For that exact binary only, pass `--preview-root /path/to/cross-build` to package.py or runtime.py. The packager verifies both binary hashes and replaces only equal-length strings in constant sections. The archive is unsigned.
+Preview 7 retains toolchain and workspace paths in string constants. For this exact binary only, pass `--preview-root /path/to/toolchain-root --preview-root /path/to/checkout` to package.py or runtime.py. The packager verifies the original and normalized hashes and only replaces equal-length strings in constant sections. For new binaries, remap both roots during compilation and check the output for residual paths.
 
 ## Verify
 

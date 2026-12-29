@@ -1,4 +1,4 @@
-# Codex PPC Preview 6
+# Codex PPC Preview 7
 
 Unofficial PowerPC port of [OpenAI Codex CLI](https://github.com/openai/codex) 0.180.0 for Mac OS X 10.5.x. Runs locally with cloud inference. No PPCPorts or second Mac required.
 
@@ -14,6 +14,8 @@ codex
 ```
 
 Browser sign-in requires modern SSL/TLS support. We recommend PowerFox on Leopard. Use a dedicated project directory with a simple ASCII path.
+
+Open `/plugins` to download the plugin catalog. The first load may take a minute.
 
 ## Permissions
 
@@ -32,7 +34,7 @@ Leopard's sandbox supports a single writable workspace. Sandboxed commands canno
 - If Terminal intercepts Page Up, launch with `codex -c 'tui.keymap.global.select_transcript="ctrl-x"'`. Press `Ctrl+X`, then use the arrows or `g` and `G`. Press `q` to exit selection.
 - Stock Terminal has limited colors and mouse support.
 
-Tiger is unsupported. G4 compatibility is unverified. JavaScript Code Mode is unavailable. Web search defaults to off.
+Tiger is unsupported. JavaScript Code Mode is unavailable. Web search defaults to off.
 
 ## Remove
 

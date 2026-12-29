@@ -8,11 +8,12 @@ import struct
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "codex-ppc-0.180.0-ppc.6"
-PREVIEW = "1078dd0c259b1dfa4bc90bf8795ca60f7715856d0fdb85bd819acb80083552d2"
+NAME = "codex-ppc-0.180.0-ppc.7"
+PREVIEW = "b2fa9cec8c16a6bfb963a9bf0fc62f950e7c4901e3164d0b9c576a605ebca250"
+NORMALIZED = "9cea09cf3291b89b7dc708997f985c68ccaf0da48ad42ed84d3eaf4d63516d08"
 
 
-def binary(path, prefix):
+def binary(path, prefixes):
     data = path.read_bytes()
     if data[:8] != bytes.fromhex("feedface00000012"):
         raise ValueError("expected a 32-bit PowerPC Mach-O")
@@ -28,20 +29,21 @@ def binary(path, prefix):
                 if name.rstrip(b"\0") in (b"__const", b"__cstring"):
                     ranges.append((start, start + length))
         offset += size
-    # Preview 6 retains tree-sitter and test-client paths. Keep every Rust slice
-    # length and Mach-O offset intact. Refuse edits outside string constants.
-    if prefix:
-        old = str(prefix.resolve()).encode()
-        if hashlib.sha256(data).hexdigest() != PREVIEW or data.count(old) != 14:
+    # The toolchain and workspace can have different roots. Keep Rust
+    # slice lengths and Mach-O offsets intact, including in static libraries.
+    if prefixes:
+        if hashlib.sha256(data).hexdigest() != PREVIEW:
             raise ValueError("unknown preview build")
-        count = sum(data.count(old, start, end) for start, end in ranges)
-        if count != data.count(old):
-            raise ValueError("unexpected build path outside constants")
-        new = b"/build/codex-ppc/".ljust(len(old), b"_")
-        if len(new) != len(old):
-            raise ValueError("invalid path length")
-        data = data.replace(old, new)
-        if hashlib.sha256(data).hexdigest() != "62327079ac2448f108cf750247e5ccbf73d76461d4b151e1886647a283e8473a":
+        for prefix in prefixes:
+            old = bytes(prefix.resolve())
+            count = sum(data.count(old, start, end) for start, end in ranges)
+            if not count or count != data.count(old):
+                raise ValueError("missing build path or occurrence outside constants")
+            new = b"/build/codex-ppc/".ljust(len(old), b"_")
+            if len(new) != len(old):
+                raise ValueError("invalid path length")
+            data = data.replace(old, new)
+        if hashlib.sha256(data).hexdigest() != NORMALIZED:
             raise ValueError("unexpected normalized preview")
     if b"/Users/" in data or b"/var/folders/" in data:
         raise ValueError("unmapped host paths")
@@ -103,7 +105,7 @@ def main():
     parser.add_argument("cli", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--port", type=Path, default=ROOT / "port")
-    parser.add_argument("--preview-root", type=Path)
+    parser.add_argument("--preview-root", type=Path, action="append")
     args = parser.parse_args()
     inventory = (ROOT / "standalone/licenses/Third-party.txt").read_bytes()
     files = payload(binary(args.cli, args.preview_root), mpl_sources(args.port, inventory))

@@ -25,8 +25,12 @@ find . -print | LC_ALL=C sort >"$work/actual"
 diff -u "$work/manifest" "$work/actual"
 cli="$PWD/bin/codex"
 profile='(version 1)(allow default)(deny file-read* (regex #"^/opt(/|$)"))'
-if sandbox-exec -p "$profile" /bin/cat /opt/local/share/curl/curl-ca-bundle.crt > /dev/null 2>"$work/control"; then exit 1; fi
-grep -E 'Operation not permitted|Permission denied' "$work/control"
+if test -d /opt/local; then
+    if sandbox-exec -p "$profile" /bin/ls /opt/local > /dev/null 2>"$work/control"; then exit 1; fi
+    grep -E 'Operation not permitted|Permission denied' "$work/control"
+else
+    echo 'No /opt/local on this host'
+fi
 clean() {
     /usr/bin/env -i HOME="$work/home" LANG=en_US.UTF-8 TERM=xterm PATH="$PATH" /usr/bin/sandbox-exec -p "$profile" "$@"
 }
@@ -48,7 +52,12 @@ tty_pid=$!
 for name in guard write patch; do
     opts=(--guard)
     case "$name" in
-        write) opts=(--workspace-write) ;;
+        write)
+            if ! test -x /usr/bin/gcc-4.0; then
+                echo 'SKIP workspace compile (no gcc-4.0)'
+                continue
+            fi
+            opts=(--workspace-write) ;;
         patch) opts=(--workspace-write --patch) ;;
     esac
     python setup/offline.py "$cli" "${opts[@]}" </dev/null >"$work/$name" 2>&1 || { tail -5 "$work/$name"; exit 1; }

@@ -6,12 +6,12 @@ Unofficial 32-bit PowerPC port of [OpenAI Codex CLI](https://github.com/openai/c
 
 Choose one installer.
 
-**[Download the Preview 6 DMG](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.6/Codex-PPC-0.180.0-ppc.6.dmg)** — Requires Mac OS X 10.5.8. Open the disk image and run `Codex PPC.pkg`. The unsigned installer includes the runtime libraries and CA bundle. It installs `/usr/local/bin/codex`.
+**[Download the Preview 7 DMG](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.7/Codex-PPC-0.180.0-ppc.7.dmg)** — Open the disk image and run `Codex PPC.pkg`. The unsigned installer includes the runtime libraries and CA bundle. It installs `/usr/local/bin/codex`.
 
-**[PPCPorts](https://github.com/macos-powerpc/powerpc-ports)** — Requires PPCPorts in `/opt/local`. Extract `codex-ppc-0.180.0-ppc.6-ppcports.tar` in `/Users/Shared`, then run
+**[PPCPorts](https://github.com/macos-powerpc/powerpc-ports)** — Requires PPCPorts in `/opt/local`. Extract [the Preview 7 archive](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.7/codex-ppc-0.180.0-ppc.7-ppcports.tar) in `/Users/Shared`, then run
 
 ```sh
-cd /Users/Shared/codex-ppc-0.180.0-ppc.6-ppcports
+cd /Users/Shared/codex-ppc-0.180.0-ppc.7-ppcports
 sudo /opt/local/bin/port -D "$PWD/llm/codex-ppc" install
 ```
 
@@ -28,6 +28,8 @@ mkdir -p ~/my-project
 cd ~/my-project
 codex
 ```
+
+Open `/plugins` to download the plugin catalog. The first load may take a minute.
 
 Check access with `/status` or change it with `/permissions`.
 

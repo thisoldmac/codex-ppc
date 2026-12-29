@@ -3,7 +3,7 @@
   "files": {
     "LICENSE": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc",
     "LICENSING.md": "c2a9bd6ccda8d83c3a3cbb5ecca11a3cd5717c3c4684682ca33d2e3ac7d639f3",
-    "NOTICE": "80365fad5f667229a6ab628a371e39c18aaa4cc86ebe1a0c1afe17e9df37494c",
+    "NOTICE": "a3980ffe65f4dc6883c0d394522b5511655aef113d17d3307eda3b55bbb9baa9",
     "licenses/APSL-2.0.txt": "2d0c12edaaf8d31fec6796fef99291b12e833b6bef28100975120a53d209e06d",
     "licenses/LegacySupport.txt": "3ecd107aecd216b18674ea79a2392734baa345ea0fe2609332d7e63e60af3ad5",
     "licenses/Supplement.txt": "49eab1af96eb18ce8b3f3b47e2b8e0199d0879f7baaf3c1bbc166b62adf09ea6",
@@ -20,25 +20,25 @@
     "packaging/dmg/licenses/GCC.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
     "packaging/dmg/licenses/Mozilla.txt": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
     "packaging/dmg/licenses/OpenSSL.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
-    "packaging/dmg/licenses/Port.txt": "c9a740b97936eddf5c34a2af05df471856c2365ab1e0ebe0d63c7773317a869d",
+    "packaging/dmg/licenses/Port.txt": "8b50d79afc80a039c051d5efa82c2a104a63c5c029fb73fe76187e7a6e5d331a",
     "packaging/dmg/licenses/libiconv.txt": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
     "packaging/dmg/licenses/zlib.txt": "5ba0fa00469b780503932c2967d34b857a15ba2354f4f86d6c747bc6646acb65",
-    "packaging/runtime.sha256": "3230b1b0852342ed6d9a7f09bc520c90ebbf02462eff078c1d9fcb9296a9033a",
-    "packaging/source.sha256": "40976c6af457c5e74dec3bb268e2535ea42e051d02545c6e712f865250670edf",
+    "packaging/runtime.sha256": "5a368f1c9c536c886782601d9ccadc2bdf7732b626b4bd2c91245f6f3bf19476",
+    "packaging/source.sha256": "aa5a168f94ffa37d146ec29584e909ad38207318ff106cd85f00b69975a0dadd",
     "packaging/sources.json": "fdbcf8de027741943d76fd2b24df7c02182ba9c998906eef66f76024dbb7d063",
-    "standalone/licenses/Third-party.txt": "30d7c78d4635d3d23b29a79a61aea9a0604c475a8b6a1543ecfec460aad566c0"
+    "standalone/licenses/Third-party.txt": "9286ea1477b1bd5fd683d15d6e286f6fabc768d222f3856ef840a13efc6f72b4"
   },
   "native": {
-    "codex": "62327079ac2448f108cf750247e5ccbf73d76461d4b151e1886647a283e8473a",
+    "codex": "9cea09cf3291b89b7dc708997f985c68ccaf0da48ad42ed84d3eaf4d63516d08",
     "crypto.dylib": "cca924ba131b30134bce8d247276a8c412a591c90a6bc96fe1db4d6a56dfd07d",
     "gcc.dylib": "779e8afd4aba9065bbf20dd007fe0ff6ed141b8246421b402f47be312df895b2",
     "gcceh.dylib": "4fbd4fd72cd78d35941b6fdfc4bb8ba1f4a469b3a7c63ce85c56230b90a0dca7",
     "gccs.dylib": "ebb8c4845ba73155e9e2e93044acfeab7aa6d52d615d1dbe9460cb75d84a3eaa",
     "iconv.dylib": "4df156604608082d3f8e011d7040b8ccefb5391b1e202e81350cbaf59247dd02",
-    "mpl-sources.tar.gz": "d10dd7aaaa4ad23f943a302861f71a39c42045081f1c6b31280c47f0cbbd4c60",
+    "mpl-sources.tar.gz": "96a7e2f82eecc695d4a63c5e408142bd474a851fcfb14738fb3c049dae95f781",
     "roots.pem": "4d13677fae69309b284738995c1898ecf8254c3d87ecf32cb4c5f3635fb0f76c",
     "ssl.dylib": "e4f0f0db2556ab9b7a8f6f8d6f3524f8dd4cfed57b369e621bfffbbec63ada66",
     "z.dylib": "fe19c74c34073da6bd2cfb787093b2d060b39a87ecb85480afd9ca3a9f3db3ff"
   },
-  "version": "codex-ppc-0.180.0-ppc.6"
+  "version": "codex-ppc-0.180.0-ppc.7"
 }

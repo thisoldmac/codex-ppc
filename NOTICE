@@ -5,7 +5,7 @@ This project includes code derived from [Ratatui](https://github.com/ratatui/rat
 Copyright (c) 2016-2022 Florian Dehau
 Copyright (c) 2023-2025 The Ratatui Developers
 
-Codex PPC 0.180.0, preview 6
+Codex PPC 0.180.0, preview 7
 Unofficial modified build for Mac OS X 10.5.x on PowerPC.
 Changes cover platform APIs, direct tool dispatch, sandboxing, terminal
 rendering, build tooling and packaging. See codex-rs/ and ppc/ for the changes.

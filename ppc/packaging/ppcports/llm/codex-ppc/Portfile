@@ -4,7 +4,7 @@ PortSystem          1.0
 
 name                codex-ppc
 version             0.180.0
-revision            6
+revision            7
 categories          llm devel
 platforms           {darwin == 9.*}
 supported_archs     ppc
@@ -17,9 +17,9 @@ long_description    ${description} for Mac OS X 10.5.x. This binary preview uses
 homepage            https://github.com/openai/codex
 master_sites        file://${portpath}/dist/
 distname            ${name}-${version}-ppc.${revision}
-checksums           rmd160  451e3d81deaaf30eb237a3338f7df0d5498147a9 \
-                    sha256  b522a53fd0ef2ece3c214f34b1f2fef558e6628f2a1750f6e608c646c8752e38 \
-                    size    72915034
+checksums           rmd160  9409476254c1d65c2043e3adb93ace8a5e4e9466 \
+                    sha256  7740335289dd9d41ca88f1d899f35fae3eb94d1600efc6560dfdd60f1c921e06 \
+                    size    72955396
 
 depends_lib         port:libgcc15 \
                     port:libiconv \

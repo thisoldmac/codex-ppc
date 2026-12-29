@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import subprocess
+import struct
 import tarfile
 import tempfile
 import unittest
@@ -20,6 +21,27 @@ class Packages(unittest.TestCase):
         self.out = self.work / "out"
         self.out.mkdir()
         self.files = package.payload(b"test program", b"test sources")
+
+    def test_normalize_two_build_roots_only_in_constants(self):
+        roots = [(self.work / name).resolve() for name in ("toolchain", "checkout")]
+        strings = b"\0".join(bytes(root) for root in roots)
+        expected = b"\0".join(b"/build/codex-ppc/".ljust(len(bytes(root)), b"_") for root in roots)
+        header = bytearray(28 + 56 + 68)
+        struct.pack_into(">8s8xI", header, 0, bytes.fromhex("feedface00000012"), 1)
+        struct.pack_into(">II40xI", header, 28, 1, 124, 1)
+        struct.pack_into(">16s20xII", header, 84, b"__const", len(strings), len(header))
+        path = self.work / "codex"
+        path.write_bytes(header + strings)
+        with patch.object(package, "PREVIEW", runtime.sha256(path)), patch.object(
+            package, "NORMALIZED", hashlib.sha256(header + expected).hexdigest()
+        ):
+            self.assertEqual(package.binary(path, roots), header + expected)
+            with self.assertRaisesRegex(ValueError, "normalized"):
+                package.binary(path, roots[:1])
+        path.write_bytes(header + strings + bytes(roots[0]))
+        with patch.object(package, "PREVIEW", runtime.sha256(path)):
+            with self.assertRaisesRegex(ValueError, "outside constants"):
+                package.binary(path, roots)
 
     def test_ports(self):
         release.ports(self.files, self.out, "example/project")
