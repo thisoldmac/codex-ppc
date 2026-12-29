@@ -6,7 +6,7 @@ Unofficial 32-bit PowerPC port of [OpenAI Codex CLI](https://github.com/openai/c
 
 Choose one installer.
 
-**Standalone DMG** — Open `Codex-PPC-0.180.0-ppc.6.dmg` and run `Codex PPC.pkg`. The unsigned installer includes the runtime libraries and CA bundle. It installs `/usr/local/bin/codex`.
+**[Download the Preview 6 DMG](https://github.com/thisoldmac/codex-ppc/releases/download/v0.180.0-ppc.6/Codex-PPC-0.180.0-ppc.6.dmg)** — Requires Mac OS X 10.5.8. Open the disk image and run `Codex PPC.pkg`. The unsigned installer includes the runtime libraries and CA bundle. It installs `/usr/local/bin/codex`.
 
 **[PPCPorts](https://github.com/macos-powerpc/powerpc-ports)** — Requires PPCPorts in `/opt/local`. Extract `codex-ppc-0.180.0-ppc.6-ppcports.tar` in `/Users/Shared`, then run
 
