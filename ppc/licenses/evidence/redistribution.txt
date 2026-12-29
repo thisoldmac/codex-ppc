@@ -20,3 +20,12 @@ legacy_support.txt. The compiler analysis and assumptions are in libgcc.txt.
 
 This is a technical review of the pinned release inputs. It does not
 certify all upstream build environments or constitute legal advice.
+
+Local browser-login fix following Preview 7
+The linker provenance and every runtime member except the CLI match
+the published build. The patch adds local copies of webbrowser 1.2.4
+and tiny_http 0.12.0 under the existing Apache-2.0 selection. Their
+source changes are confined to the browser backend and TCP connection
+handling. Both upstream license texts are retained in each crate and
+the regenerated grouped notices are unchanged. The original Preview 7
+release retains its own pins at tag v0.180.0-ppc.7.

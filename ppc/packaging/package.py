@@ -9,8 +9,8 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "codex-ppc-0.180.0-ppc.7"
-PREVIEW = "b2fa9cec8c16a6bfb963a9bf0fc62f950e7c4901e3164d0b9c576a605ebca250"
-NORMALIZED = "9cea09cf3291b89b7dc708997f985c68ccaf0da48ad42ed84d3eaf4d63516d08"
+PREVIEW = "c57568505c70c338661043be94d35425d7ee08041e56eb8626fb314b1f873208"
+NORMALIZED = "5d5be088d6131e52e0cf65a32e9b13a91e7d7bcb959326291861e9c89ab9de3c"
 
 
 def binary(path, prefixes):
